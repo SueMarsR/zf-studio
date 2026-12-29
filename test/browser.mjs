@@ -149,8 +149,17 @@ test('Manual lens gallery – compare fixed-scale profiles and return to origina
   await click(page, '[data-lens-id="septon-40"]');
   assert.equal(await page.locator('[data-adapter=a]').count(), 0);
   assert.match(await page.innerText('#panel'), /915 g/);
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto(pageURL + '?body=z5ii&lens=septon-40&lineup=1');
   await page.locator('#lineupBox').waitFor({ state: 'visible' });
+  assert.ok(
+    await page
+      .locator('[data-angle]')
+      .evaluateAll((buttons) =>
+        buttons.every((b) => b.clientWidth >= 56 && b.scrollWidth <= b.clientWidth)
+      )
+  );
+  assert.ok(await page.locator('#lineupBox').evaluate((box) => box.scrollHeight <= box.clientHeight + 1));
   assert.match(await page.innerText('#lineupTitle'), /Z5II/);
   assert.match(await page.innerText('#lineupList'), /905 g/);
 });

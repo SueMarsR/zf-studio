@@ -1781,7 +1781,11 @@ dialog .notes {
   padding: 3px;
 }
 #lineupViews button {
-  padding: 6px 15px;
+  width: auto;
+  min-width: 56px;
+  white-space: nowrap;
+  height: 32px;
+  padding: 5px 15px;
   border-radius: 6px;
   margin: 0;
   color: #c1c5cc;
@@ -1790,6 +1794,28 @@ dialog .notes {
 #lineupViews .active {
   color: #17181b;
   background: var(--accent);
+}
+@media (min-width: 901px) and (max-height: 840px) {
+  #lineupBox {
+    width: min(95vw, max(800px, 132dvh));
+    padding: 14px;
+  }
+  #lineupBox .dialogTop {
+    margin-bottom: 10px;
+  }
+  #lineupBox .notes {
+    padding-top: 8px;
+    margin-top: 10px;
+  }
+  #lineupList {
+    gap: 10px;
+  }
+  .combo {
+    padding-bottom: 10px;
+  }
+  .combo img {
+    margin-bottom: 4px;
+  }
 }
 @media (max-width: 560px) {
   #lineupBox .dialogTop {
