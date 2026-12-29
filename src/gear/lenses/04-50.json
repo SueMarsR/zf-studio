@@ -2,6 +2,7 @@
   "id": "50",
   "name": "NIKKOR Z 50mm f/1.8 S",
   "mount": "Nikon Z",
+  "manual": false,
   "type": "标准定焦",
   "stops": [50],
   "f": "f/1.8 S",

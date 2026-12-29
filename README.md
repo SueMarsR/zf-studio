@@ -2,7 +2,7 @@
 
 [打开 Zf Studio](https://suemarsr.github.io/zf-studio/) · [下载单文件网页版](https://raw.githubusercontent.com/SueMarsR/zf-studio/gh-pages/index.html)
 
-给黑色 Nikon Z f 和 Z5II 试装四支 NIKKOR Z 镜头。在浏览器里转动机身、比较镜头大小、给器材布光，再拍一张产品照。
+给黑色 Nikon Z f 和 Z5II 试装四支 NIKKOR Z 镜头和六支全画幅手动定焦镜头。在浏览器里转动机身、比较镜头大小、给器材布光，再拍一张产品照。
 
 [直接试装 Z5II + 50mm f/1.8 S](https://suemarsr.github.io/zf-studio/?body=z5ii&lens=50) · [同一支镜头装在 Z f 上](https://suemarsr.github.io/zf-studio/?body=zf&lens=50)
 
@@ -12,9 +12,30 @@
 
 使用支持 WebGL 2 的浏览器打开[在线版](https://suemarsr.github.io/zf-studio/)。离线使用时，可将页面保存为单个 HTML 文件，或从源码构建后打开 `dist/index.html`。这个文件包含程序、三维模型和渲染所需的代码，可以单独复制或放到静态网站。没有账号、后台服务、统计脚本和远程素材请求。
 
+## 手动精选
+
+[查看黑色 Z f 搭配六支手动镜头](https://suemarsr.github.io/zf-studio/?body=zf&lens=septon-40&lineup=1) · [换成 Z5II](https://suemarsr.github.io/zf-studio/?body=z5ii&lens=septon-40&lineup=1)
+
+![Nikon Z f 的六种手动镜头搭配](docs/manual-zf.png)
+
+在「镜头试装」里点「手动精选」，再点「装机图」。六组画面共用取景比例和照明，可以从斜视、侧面和俯视对照。点击图中的镜头即可试装。两个镜头页签分别记住本次选中的镜头。
+
+| 镜头与原厂资料 | 试装 | 安装长度 | 镜头重量 | 搭配 Z f 总重 |
+| --- | --- | ---: | ---: | ---: |
+| [福伦达 COLOR-SKOPAR 28mm f/2.8 Type II VM](https://www.cosina.co.jp/voigtlander/en/vm-mount/color-skopar-28mm-f2-8-aspherical-type-ii/) | [银色广角，含转接环](https://suemarsr.github.io/zf-studio/?body=zf&lens=skopar-28) | 35.3 mm | 106 g | 921 g |
+| [福伦达 NOKTON classic 35mm f/1.4](https://www.cosina.co.jp/voigtlander/en/z-mount/nokton-classic-35mm-f1-4/) | [街头人文](https://suemarsr.github.io/zf-studio/?body=zf&lens=classic-35) | 41.6 mm | 250 g | 960 g |
+| [福伦达 SEPTON 40mm f/2](https://www.cosina.co.jp/voigtlander/en/z-mount/septon-40mm-f2-aspherical/) | [轻便挂机](https://suemarsr.github.io/zf-studio/?body=zf&lens=septon-40) | 32 mm | 205 g | 915 g |
+| [福伦达 NOKTON 40mm f/1.2](https://www.cosina.co.jp/voigtlander/en/z-mount/nokton-40mm-f1-2-aspherical/) | [夜景与环境人像](https://suemarsr.github.io/zf-studio/?body=zf&lens=nokton-40) | 53.9 mm | 351 g | 1061 g |
+| [铭匠 TTArtisan 50mm f/2](https://www.ttartisan.com/?full-frame-lenses/TTArtisan-50-F2.html) | [轻便标头](https://suemarsr.github.io/zf-studio/?body=zf&lens=ttartisan-50) | 35 mm | 200 g | 910 g |
+| [福伦达 NOKTON 75mm f/1.5](https://www.cosina.co.jp/voigtlander/en/z-mount/nokton-75mm-f1-5-aspherical/) | [中长焦人像](https://suemarsr.github.io/zf-studio/?body=zf&lens=nokton-75) | 75.9 mm | 530 g | 1240 g |
+
+- 手动镜头按无穷远、最大光圈、未装遮光罩的外观绘制。总重含机身、电池、存储卡和所选转接环。数值为约值。铭匠按[焦点工房的 Z 口版本](https://item.rakuten.co.jp/auc-stkb/z-50mm-f2/)计算。
+- 银色 28mm 用 [VM-Z 近摄转接环](https://www.cosina.co.jp/voigtlander/en/accessories/vm-z-close-focus-adapter/)，环重约 105 g。根据[两端法兰距](https://kipon.nl/guides/flange-distance/)，无穷远时的有效安装增量约为 27.8 − 16 = 11.8 mm。另有 5.5 mm 的近摄行程，页面按收起状态展示。型号可查[厂商适配表](https://www.cosina.co.jp/wp/wp-content/uploads/2021/10/202604-VM-Z-ENG.svg)。
+- 四支福伦达原生 Z 卡口镜头带电子触点。无触点的组合在 Z f 机顶使用横线示意。手动镜头的对焦环和光圈环为静态模型。点「原厂资料」查看镜头的外部产品页，装机图本身由浏览器本地生成。
+
 ## 扩展器材
 
-运行 `npm run demo` 后，打开本机的 `dist/adapter-demo.html`。示例额外提供一支虚拟镜头和两只虚拟转接环，用来体验换环、按同一机身卡口叠合和重量联动。正式版提供四支原生镜头。
+运行 `npm run demo` 后，打开本机的 `dist/adapter-demo.html`。示例额外提供一支虚拟镜头和两只虚拟转接环，用来体验换环、按同一机身卡口叠合和重量联动。正式版有九支 Z 卡口镜头及一支经 VM-Z 转接的广角镜头。
 
 新增器材只需在 [镜头目录](src/gear/lenses) 或 [转接环目录](src/gear/adapters) 放入对应的 JSON 文件并构建。两类器材各自拥有数据和三维模型。同一支镜头可以搭配不同的环，同一个环也可以给多支镜头使用。参见 [添加镜头与转接环](docs/gear.md)。
 
@@ -88,4 +109,4 @@ npm run dev
 
 ## 许可
 
-源代码使用 [MIT 许可证](LICENSE)。打包页面包含 Three.js 的 MIT 许可声明。项目独立制作，与尼康公司无隶属或赞助关系。Nikon、NIKKOR 等商标归各自权利人所有，代码许可证不授予相关商标权。
+源代码使用 [MIT 许可证](LICENSE)。打包页面包含 Three.js 的 MIT 许可声明。项目独立制作，与尼康公司无隶属或赞助关系。Nikon、NIKKOR、Voigtländer、TTArtisan 等商标归各自权利人所有，代码许可证不授予相关商标权。

@@ -1,0 +1,23 @@
+{
+  "id": "skopar-28",
+  "name": "Voigtländer COLOR-SKOPAR 28mm f/2.8 Aspherical Type II",
+  "brand": "Voigtländer",
+  "series": "COLOR-SKOPAR",
+  "shortName": "28mm f/2.8 · VM",
+  "manual": true,
+  "contacts": false,
+  "recommendation": "旅行广角 · 银色转接",
+  "mount": "Voigtländer VM",
+  "type": "广角定焦",
+  "stops": [28],
+  "f": "f/2.8",
+  "aperture": 2.8,
+  "weight": 106,
+  "diameter": 51,
+  "length": 23.5,
+  "filter": 39,
+  "focus": "0.50",
+  "color": "#a1a2a4",
+  "model": "createSkopar28",
+  "source": "https://www.cosina.co.jp/voigtlander/en/vm-mount/color-skopar-28mm-f2-8-aspherical-type-ii/"
+}

@@ -85,6 +85,10 @@
       <dl>
         <dt>切换机身</dt>
         <dd>点左上角的机身名称，在 Nikon Z f 和 Z5II 之间切换。当前镜头、焦距和转接环会保留。</dd>
+        <dt>手动精选</dt>
+        <dd>
+          点「手动精选」试装推荐镜头，再点「装机图」同角度对照。点击「原厂资料」可查看厂商提供的规格和样张。无电子触点的镜头用横线代替机顶光圈读数。
+        </dd>
         <dt>观察机身</dt>
         <dd>
           拖动旋转，按住 Shift 拖动平移。滚轮或双指缩放，双击复位。键盘 1–5 切换视角，空格切换自动旋转。
@@ -109,6 +113,21 @@
       <p class="notes">
         Zf Studio · MIT 开源项目<br />独立制作的三维外观模拟，细节与伸缩量为近似值。所有渲染均在浏览器本地完成。Nikon
         与 NIKKOR 为其权利人的商标。
+      </p>
+    </dialog>
+    <dialog id="lineupBox" aria-labelledby="lineupTitle">
+      <div class="dialogTop">
+        <h2 id="lineupTitle"></h2>
+        <div id="lineupViews" aria-label="装机图角度">
+          <button data-angle="0">斜视</button>
+          <button data-angle="2">侧面</button>
+          <button data-angle="3">俯视</button>
+        </div>
+        <button data-close data-icon="close" aria-label="关闭"></button>
+      </div>
+      <div id="lineupList"></div>
+      <p class="notes">
+        点击图片试装。镜头按相同比例显示，长度从机身卡口起算，总重含电池、存储卡和所选转接环。尺寸与重量均为约值。
       </p>
     </dialog>
     <dialog id="photoBox">

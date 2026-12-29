@@ -11,7 +11,9 @@ const byBody = new Map(
     catalog.map(({ lens, adapter }) => ({ ...makeKit(lens, adapter, body), body })),
   ])
 );
-export const kitAt = (slot = 'a') => byBody.get(state.body[slot])[state[slot]];
+export const kitAt = (slot = 'a', index = state[slot]) => byBody.get(state.body[slot])[index];
+export const manualPicks = lenses.filter((lens) => lens.recommendation);
+export const ownLenses = lenses.filter((lens) => !lens.recommendation);
 export const lensName = (i) =>
   catalog[i].lens.name + (catalog[i].adapter ? ' · ' + catalog[i].adapter.name : '');
 export function kitIndex(lensId, adapterId) {
@@ -63,8 +65,15 @@ export const views = [
 export const scenes = ['冷调柔光', '蓝调时刻', '午后白墙', '落日剧场'];
 // Only look up installed gear. A shared link never downloads external data.
 const query = new URLSearchParams(location.search);
+export const lineupOnOpen = query.get('lineup') === '1' && manualPicks.length > 0;
 const initialBody = Object.hasOwn(bodies, query.get('body')) ? query.get('body') : 'zf';
-const initialKit = Math.max(0, kitIndex(query.get('lens'), query.get('adapter') ?? undefined));
+const initialKit = Math.max(
+  0,
+  kitIndex(
+    query.get('lens') ?? (lineupOnOpen ? manualPicks[0].id : null),
+    query.get('adapter') ?? undefined
+  )
+);
 const secondKit = lenses.length > 1 ? kitIndex(lenses[1].id) : 1;
 const compareBodies = initialBody !== 'zf' || catalog.length === 1;
 export const state = {
@@ -75,6 +84,10 @@ export const state = {
   split: 0.5,
   outline: false,
   focal: new Map(lenses.map((l) => [l.id, l.stops[0]])),
+  shelf: {
+    own: ownLenses[0],
+    manual: manualPicks.find((l) => l.id === 'septon-40') ?? manualPicks[0],
+  },
   preferred: new Map([[catalog[initialKit].lens.id, initialKit]]),
   view: 0,
   yaw: views[0][1],

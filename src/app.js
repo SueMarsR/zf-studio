@@ -3,6 +3,8 @@ import {
   state as s,
   catalog,
   kitAt,
+  manualPicks,
+  lineupOnOpen,
   lenses,
   kitIndex,
   chosenKit,
@@ -10,7 +12,7 @@ import {
   views,
   dials,
 } from './catalog.js';
-import { bodyOptions, fitPanel, comparePanel, studioPanel } from './controls.js';
+import { lineupCards, bodyOptions, fitPanel, comparePanel, studioPanel } from './controls.js';
 import { icon } from './icons.js';
 import { bodies } from './gear/bodies.js';
 
@@ -71,10 +73,13 @@ function refresh() {
   stage.classList.toggle('comparing', compare);
   stage.classList.toggle('light', s.scene === 2);
   stage.classList.toggle('warm', s.scene === 3);
-  const body = kitAt().body;
+  const { body, lens, adapter } = kitAt();
+  s.shelf[lens.recommendation ? 'manual' : 'own'] = lens;
   $('#bodyPicker').value = body.id;
   $('.cameraName h1').innerHTML = body.id === 'zf' ? 'Nikon Z<span class="italic">f</span>' : body.name;
-  $('#installed').textContent = lensName(s.a);
+  $('#installed').textContent = lens.recommendation
+    ? lens.name.replace(' Aspherical', '') + (adapter ? ' + ' + adapter.id.toUpperCase() : '')
+    : lensName(s.a);
   $('.intro').hidden = compare;
   $('.compareHeader').hidden = divider.hidden = !compare;
   for (const id of ['a', 'b']) {
@@ -356,6 +361,17 @@ function fullscreen() {
   studio.resize();
   schedule();
 }
+function showLineup(view = 0) {
+  stop();
+  $('#lineupTitle').textContent = kitAt().body.name + '  ·  手动镜头装机图';
+  const chosen = manualPicks.map((lens) => (lens.id === kitAt().lens.id ? s.a : chosenKit(lens)));
+  const [, yaw, pitch] = views[view];
+  all('[data-angle]').forEach((button) => pressed(button, +button.dataset.angle === view));
+  $('#lineupList').innerHTML = lineupCards(
+    studio.lineup(chosen, view === 0 ? -39 : yaw, view === 0 ? 17 : pitch)
+  );
+  if (!$('#lineupBox').open) $('#lineupBox').showModal();
+}
 function capture() {
   stop();
   $('#flash').animate([{ opacity: 0.78 }, { opacity: 0 }], { duration: 260 });
@@ -380,6 +396,21 @@ function buttons() {
     if (!button) return;
     const d = button.dataset;
     if (d.mode) return setMode(d.mode);
+    if (d.shelf) {
+      const lens = s.shelf[d.shelf];
+      if (lens.id !== kitAt().lens.id) install(chosenKit(lens));
+      return;
+    }
+    if (d.angle != null) {
+      if (!button.classList.contains('active')) showLineup(+d.angle);
+      return;
+    }
+    if (d.preview != null) {
+      $('#lineupBox').close();
+      install(+d.preview);
+      go(+$('#lineupViews .active').dataset.angle, true, true);
+      return;
+    }
     if (d.view != null) return go(+d.view, true);
     if (d.lens != null) return install(+d.lens);
     if (d.step) return zoom(s.zoom + Number(d.step) * 0.1);
@@ -400,6 +431,9 @@ function buttons() {
     }
     if (button.hasAttribute('data-close')) return button.closest('dialog').close();
     switch (button.id) {
+      case 'lineup':
+        showLineup();
+        break;
       case 'help':
         $('#helpBox').showModal();
         break;
@@ -486,6 +520,7 @@ function buttons() {
       if (s.pitch < 65) focusedDials();
     }
   });
+  $('#lineupBox').addEventListener('close', () => $('#lineupList').replaceChildren());
   all('dialog').forEach((dialog) =>
     dialog.addEventListener('click', (e) => {
       const r = dialog.getBoundingClientRect();
@@ -670,6 +705,7 @@ function init() {
     buttons();
     gestures();
     studio.draw(false);
+    if (lineupOnOpen) showLineup();
     $('#loading').hidden = true;
     let w = canvas.clientWidth,
       h = canvas.clientHeight;

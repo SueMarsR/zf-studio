@@ -465,7 +465,7 @@ export function createBody() {
   );
   let aperture;
   body.userData.setAperture = (value) => {
-    const newValue = Number(value).toFixed(1);
+    const newValue = value == null ? '--' : Number(value).toFixed(1);
     if (newValue === aperture) return;
     aperture = newValue;
     const c = lcd.getContext('2d');
@@ -475,7 +475,12 @@ export function createBody() {
     c.fillRect(0, 0, lcd.width, lcd.height);
     c.fillStyle = '#171a16';
     c.font = 'bold 64px monospace';
-    c.fillText('F' + aperture, lcd.width / 2, lcd.height * 0.56, lcd.width - 10);
+    c.fillText(
+      value == null ? aperture : 'F' + aperture,
+      lcd.width / 2,
+      lcd.height * 0.56,
+      lcd.width - 10
+    );
     lcdMap.needsUpdate = true;
   };
   body.userData.setAperture(4);

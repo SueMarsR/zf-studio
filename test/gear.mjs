@@ -89,8 +89,7 @@ test('Mount position, physical span, zoom travel and reusing the same ring are i
 });
 
 test('The 50mm is a fixed-length native lens on both Nikon bodies', async () => {
-  const { lenses } = await readGear();
-  const fifty = createInventory({ lenses }).lenses.find((l) => l.id === '50');
+  const fifty = createInventory(await readGear()).lenses.find((l) => l.id === '50');
   assert.deepEqual(fifty.stops, [50]);
   assert.equal(fifty.extension, 0);
   assert.equal(fifty.diameter, 76);
@@ -102,4 +101,27 @@ test('The 50mm is a fixed-length native lens on both Nikon bodies', async () => 
     assert.equal(apertureAt(fifty, 50), 1.8);
     assert.equal(kit.length, 86.5);
   }
+});
+
+test('Manual primes – installed span, weight and separate VM adapter', async () => {
+  const { kits } = createInventory(await readGear());
+  const expected = {
+    'skopar-28+vm-z': [35.3, 921],
+    'classic-35': [41.6, 960],
+    'septon-40': [32, 915],
+    'nokton-40': [53.9, 1061],
+    'ttartisan-50': [35, 910],
+    'nokton-75': [75.9, 1240],
+  };
+  for (const [id, [length, weight]] of Object.entries(expected)) {
+    const kit = kits.find((k) => k.id === id);
+    assert.ok(kit.lens.recommendation);
+    assert.equal(kit.lens.manual, true);
+    assert.equal(kit.length, length);
+    assert.equal(kit.weight, weight);
+    assert.equal(makeKit(kit.lens, kit.adapter, bodies.z5ii).weight, weight - 10);
+    assert.equal(kit.offset, id.includes('+') ? 11.8 : 0);
+  }
+  const skopar = kits.find((k) => k.lens.id === 'skopar-28');
+  assert.throws(() => makeKit(skopar.lens), /不匹配/);
 });

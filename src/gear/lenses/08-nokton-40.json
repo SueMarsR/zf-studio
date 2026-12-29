@@ -1,0 +1,22 @@
+{
+  "id": "nokton-40",
+  "name": "Voigtländer NOKTON 40mm f/1.2 Aspherical",
+  "manual": true,
+  "brand": "Voigtländer",
+  "series": "NOKTON",
+  "shortName": "40mm f/1.2 · Z",
+  "recommendation": "夜色街拍 · 大光圈",
+  "contacts": true,
+  "mount": "Nikon Z",
+  "type": "标准定焦",
+  "stops": [40],
+  "f": "f/1.2",
+  "aperture": 1.2,
+  "weight": 351,
+  "diameter": 67.7,
+  "length": 53.9,
+  "filter": 58,
+  "focus": "0.30",
+  "model": "createNokton40",
+  "source": "https://www.cosina.co.jp/voigtlander/en/z-mount/nokton-40mm-f1-2-aspherical/"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "nokton-75",
+  "name": "Voigtländer NOKTON 75mm f/1.5 Aspherical",
+  "manual": true,
+  "brand": "Voigtländer",
+  "series": "NOKTON",
+  "shortName": "75mm f/1.5 · Z",
+  "recommendation": "人像 · 中长焦",
+  "contacts": true,
+  "mount": "Nikon Z",
+  "type": "中长焦定焦",
+  "stops": [75],
+  "f": "f/1.5",
+  "aperture": 1.5,
+  "weight": 530,
+  "diameter": 74,
+  "length": 75.9,
+  "filter": 62,
+  "focus": "0.50",
+  "model": "createNokton75",
+  "source": "https://www.cosina.co.jp/voigtlander/en/z-mount/nokton-75mm-f1-5-aspherical/"
+}

@@ -2,6 +2,7 @@
   "id": "35",
   "name": "NIKKOR Z 35mm f/1.2 S",
   "mount": "Nikon Z",
+  "manual": false,
   "type": "广角定焦",
   "stops": [35],
   "f": "f/1.2 S",

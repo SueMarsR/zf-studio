@@ -2,6 +2,7 @@
   "id": "180-600",
   "name": "NIKKOR Z 180–600mm f/5.6–6.3 VR",
   "mount": "Nikon Z",
+  "manual": false,
   "type": "超远摄变焦",
   "stops": [180, 200, 300, 400, 500, 600],
   "f": "f/5.6–6.3 VR",

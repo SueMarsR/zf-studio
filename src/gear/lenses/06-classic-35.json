@@ -1,0 +1,22 @@
+{
+  "id": "classic-35",
+  "name": "Voigtländer NOKTON classic 35mm f/1.4",
+  "brand": "Voigtländer",
+  "series": "NOKTON classic",
+  "shortName": "35mm f/1.4 · Z",
+  "mount": "Nikon Z",
+  "type": "广角定焦",
+  "manual": true,
+  "contacts": true,
+  "recommendation": "街头人文 · 轻装 35mm",
+  "stops": [35],
+  "f": "f/1.4",
+  "aperture": 1.4,
+  "weight": 250,
+  "diameter": 67.6,
+  "length": 41.6,
+  "filter": 58,
+  "focus": "0.27",
+  "model": "createClassic35",
+  "source": "https://www.cosina.co.jp/voigtlander/en/z-mount/nokton-classic-35mm-f1-4/"
+}

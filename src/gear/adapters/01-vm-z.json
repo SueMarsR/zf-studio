@@ -1,0 +1,11 @@
+{
+  "id": "vm-z",
+  "name": "Voigtländer VM-Z Close Focus Adapter",
+  "lensMount": "Voigtländer VM",
+  "bodyMount": "Nikon Z",
+  "length": 11.8,
+  "diameter": 69,
+  "weight": 105,
+  "model": "createVMZ",
+  "source": "https://www.cosina.co.jp/voigtlander/en/accessories/vm-z-close-focus-adapter/"
+}

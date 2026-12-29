@@ -1592,3 +1592,220 @@ dialog .notes {
     font-size: 25px;
   }
 }
+
+/* The optional collection stays separate from the user's kit. */
+.shelves {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.groupTitle .shelves button {
+  padding: 0;
+  margin: 0;
+  line-height: 1.4;
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--muted);
+}
+.shelves button[aria-pressed='true'] {
+  color: var(--accent);
+}
+.groupTitle button#lineup {
+  gap: 6px;
+  font-size: 13px;
+}
+.lensList.picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.lensList.picks .lens {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: clamp(96px, 12vh, 132px);
+  text-align: center;
+  padding: 7px 2px 9px;
+}
+.lensList.picks img {
+  width: 84%;
+  height: 56%;
+}
+.picks .lensName {
+  max-width: 100%;
+}
+.picks .lens .focal {
+  font-size: 15px;
+  white-space: nowrap;
+}
+.picks .lens .mm {
+  font-size: 0.79em;
+  margin-left: 1px;
+}
+.picks .lens .desc {
+  font-size: 11px;
+  letter-spacing: 0.25px;
+  margin-top: 3px;
+}
+.picks .tick {
+  width: 16px;
+  height: 16px;
+  right: 7px;
+  top: 7px;
+}
+.picks .tick svg {
+  width: 13px;
+  height: 13px;
+}
+.pickNote {
+  margin-top: 15px;
+  gap: 6px;
+}
+.pickNote a {
+  color: #b4bfcd;
+  font-size: 12px;
+  padding: 4px 0;
+}
+.pickNote a:hover {
+  color: var(--accent);
+}
+#lineupBox {
+  width: min(95vw, 1160px, 145dvh);
+  background: #121418;
+  padding: 20px;
+}
+#lineupBox .dialogTop {
+  margin-bottom: 15px;
+}
+#lineupList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.combo {
+  border-radius: 12px;
+  flex-direction: column;
+  gap: 5px;
+  background: #1d2026;
+  border: 1px solid #ffffff10;
+  padding: 0 0 14px;
+  width: 100%;
+  overflow: hidden;
+  text-align: center;
+}
+.combo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 7px;
+}
+.combo:hover,
+.combo:focus-visible {
+  border-color: var(--accent);
+}
+.comboTitle {
+  font-weight: 500;
+  letter-spacing: 0.1px;
+}
+.comboTitle b {
+  font-weight: 600;
+  color: var(--accent);
+}
+.comboDetails {
+  font-size: 12px;
+  color: #bcbfc7;
+}
+#lineupBox .notes {
+  margin-top: 14px;
+  padding-top: 12px;
+}
+@media (max-width: 900px) {
+  .lensList.picks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .lensList.picks .lens {
+    height: clamp(97px, 13svh, 123px);
+  }
+  .picks .lens .focal {
+    font-size: clamp(12px, 3.4vw, 15px);
+  }
+  .picks .lens .desc {
+    font-size: clamp(9px, 2.55vw, 11px);
+    letter-spacing: 0;
+  }
+  .picks .tick {
+    top: 4px;
+    right: 5px;
+    width: 14px;
+    height: 14px;
+  }
+  #lineupList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #lineupBox {
+    padding: 13px;
+  }
+  #lineupBox .dialogTop {
+    margin-bottom: 10px;
+  }
+  #lineupBox h2 {
+    font-size: 16px;
+  }
+  .combo {
+    gap: 3px;
+    padding-bottom: 9px;
+  }
+  .combo img {
+    margin-bottom: 4px;
+  }
+  .comboTitle {
+    font-size: 12px;
+  }
+  .comboTitle b {
+    display: block;
+    margin-top: 3px;
+  }
+  .comboDetails {
+    font-size: clamp(9px, 2.55vw, 11px);
+  }
+}
+#lineupViews {
+  margin-left: auto;
+  margin-right: 22px;
+  display: flex;
+  background: #25282f;
+  border-radius: 9px;
+  padding: 3px;
+}
+#lineupViews button {
+  padding: 6px 15px;
+  border-radius: 6px;
+  margin: 0;
+  color: #c1c5cc;
+  font-size: 13px;
+}
+#lineupViews .active {
+  color: #17181b;
+  background: var(--accent);
+}
+@media (max-width: 560px) {
+  #lineupBox .dialogTop {
+    flex-wrap: wrap;
+  }
+  #lineupViews {
+    order: 1;
+    width: 100%;
+    margin: 6px 0 0;
+  }
+  #lineupViews button {
+    flex: 1;
+    padding: 4px 8px;
+  }
+  #lineupBox .notes {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+}

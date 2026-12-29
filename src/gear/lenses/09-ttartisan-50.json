@@ -1,0 +1,23 @@
+{
+  "id": "ttartisan-50",
+  "name": "TTArtisan 50mm f/2",
+  "brand": "TTArtisan",
+  "series": "铭匠",
+  "manual": true,
+  "contacts": false,
+  "recommendation": "轻便标头 · 全手动",
+  "shortName": "50mm f/2 · 铭匠",
+  "mount": "Nikon Z",
+  "type": "标准定焦",
+  "stops": [50],
+  "f": "f/2",
+  "aperture": 2,
+  "weight": 200,
+  "weightNote": "约值",
+  "diameter": 60,
+  "length": 35,
+  "filter": 43,
+  "focus": "0.50",
+  "model": "createTT50",
+  "source": "https://www.ttartisan.com/?full-frame-lenses/TTArtisan-50-F2.html"
+}

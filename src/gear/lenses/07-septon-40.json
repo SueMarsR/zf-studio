@@ -1,0 +1,22 @@
+{
+  "id": "septon-40",
+  "name": "Voigtländer SEPTON 40mm f/2 Aspherical",
+  "brand": "Voigtländer",
+  "series": "SEPTON",
+  "shortName": "40mm f/2 · Z",
+  "mount": "Nikon Z",
+  "type": "饼干定焦",
+  "manual": true,
+  "contacts": true,
+  "recommendation": "日常挂机 · 饼干头",
+  "stops": [40],
+  "f": "f/2",
+  "aperture": 2,
+  "weight": 205,
+  "diameter": 68.3,
+  "length": 32,
+  "filter": 52,
+  "focus": "0.30",
+  "model": "createSepton40",
+  "source": "https://www.cosina.co.jp/voigtlander/en/z-mount/septon-40mm-f2-aspherical/"
+}

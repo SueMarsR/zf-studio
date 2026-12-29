@@ -47,7 +47,15 @@ function validateParts(parts, kind) {
 function validateLens(lens) {
   const { id, stops, aperture, extension = 0 } = lens;
   for (const key of ['mount', 'type', 'f']) check(plain(lens[key]), id, key + ' 缺失或无效');
-  for (const key of ['weightNote', 'shortName'])
+  for (const key of ['manual', 'contacts'])
+    if (lens[key] != null) check(typeof lens[key] === 'boolean', id, key + ' 应为布尔值');
+  if (lens.recommendation != null)
+    check(
+      lens.manual && plain(lens.series) && plain(lens.brand),
+      id,
+      '手动精选需填写 manual、brand 和 series'
+    );
+  for (const key of ['weightNote', 'shortName', 'recommendation', 'brand', 'series'])
     if (lens[key] != null) check(plain(lens[key]), id, key + ' 无效');
   if (lens.focus != null) check(plain(lens.focus) || positive(lens.focus), id, 'focus 无效');
   if (lens.filter != null) check(positive(lens.filter), id, 'filter 必须是正数');

@@ -41,7 +41,7 @@ async function openPage(t, width, height, mobile = false) {
   });
   await page.goto(pageURL);
   await page.locator('#loading').waitFor({ state: 'hidden', timeout: 45000 });
-  assert.equal(await page.locator('.lens').count(), lenses.length);
+  assert.equal(await page.locator('.lens').count(), lenses.filter((l) => !l.recommendation).length);
   assert.equal(await page.evaluate(() => document.body.scrollWidth <= window.innerWidth), true);
   assert.equal(
     await page.evaluate(() => document.querySelector('#render').toDataURL().length > 30000),
@@ -120,4 +120,37 @@ test('Offline touch layout – studio, highlights, real PNG download', async (t)
   const png = Buffer.concat(bytes);
   assert.equal(png.subarray(1, 4).toString(), 'PNG');
   assert.ok(png.length > 80000);
+});
+
+test('Manual lens gallery – compare fixed-scale profiles and return to original kit', async (t) => {
+  const page = await openPage(t, 390, 844, true);
+  await click(page, '[data-lens-id="35"]');
+  await click(page, '[data-shelf=manual]');
+  const manual = lenses.filter((l) => l.recommendation);
+  assert.equal(await page.locator('.lens').count(), manual.length);
+  await click(page, '#lineup');
+  assert.equal(await page.locator('#lineupList img').count(), manual.length);
+  const images = () => page.locator('#lineupList img').evaluateAll((els) => els.map((e) => e.src.length));
+  const first = await images();
+  assert.ok(first.every((n) => n > 30000));
+  await click(page, '[data-angle="2"]');
+  assert.notDeepEqual(await images(), first);
+  await click(page, '#lineupList [aria-label*="SKOPAR"]');
+  assert.equal(await page.locator('#lineupBox').isVisible(), false);
+  assert.equal(await page.inputValue('[data-adapter=a]'), 'vm-z');
+  assert.equal(await page.getAttribute('[data-view="2"]', 'aria-pressed'), 'true');
+  assert.match(await page.innerText('#panel'), /921 g/);
+  await click(page, '#measure');
+  assert.match(await page.textContent('#dimensions'), /35\.3 mm/);
+  await click(page, '[data-shelf=own]');
+  assert.equal(await page.getAttribute('.lens.active', 'data-lens-id'), '35');
+  await click(page, '[data-shelf=manual]');
+  assert.equal(await page.getAttribute('.lens.active', 'data-lens-id'), 'skopar-28');
+  await click(page, '[data-lens-id="septon-40"]');
+  assert.equal(await page.locator('[data-adapter=a]').count(), 0);
+  assert.match(await page.innerText('#panel'), /915 g/);
+  await page.goto(pageURL + '?body=z5ii&lens=septon-40&lineup=1');
+  await page.locator('#lineupBox').waitFor({ state: 'visible' });
+  assert.match(await page.innerText('#lineupTitle'), /Z5II/);
+  assert.match(await page.innerText('#lineupList'), /905 g/);
 });

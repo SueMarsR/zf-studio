@@ -239,7 +239,7 @@ export function makeStudio(canvas) {
     renderer.toneMappingExposure = thumb ? 1.3 : Math.pow(2, s.exposure);
   }
 
-  function alignCamera(slots, len, aspect) {
+  function alignCamera(subjects, len, aspect, sheet) {
     const aim = point(-4, 3, len * 0.5 - 23);
     const axis = Math.max(
       Math.abs(Math.cos(rad(s.yaw * 2)) * Math.cos(rad(s.pitch))),
@@ -256,20 +256,20 @@ export function makeStudio(canvas) {
     camera.updateMatrixWorld();
     camera.updateProjectionMatrix();
     const limits = new T.Box3();
-    for (const slot of slots)
-      for (const v of hull(kitAt(slot), lengths[s[slot]])) limits.expandByPoint(v.project(camera));
+    for (const { kit, length } of subjects)
+      for (const v of hull(kit, length)) limits.expandByPoint(v.project(camera));
     const range = limits.getSize(point()),
       middle = limits.getCenter(point());
-    const mobile = width < 670 || matchMedia('(max-width:900px)').matches;
-    const maxW = mobile ? 1.76 : 1.49;
-    const maxH = mobile ? 1.035 : 1.14;
+    const mobile = !sheet && (width < 670 || matchMedia('(max-width:900px)').matches);
+    const maxW = sheet ? 1.82 : mobile ? 1.76 : 1.49;
+    const maxH = sheet ? 1.67 : mobile ? 1.035 : 1.14;
     camera.zoom = Math.min(maxW / range.x, maxH / range.y) * s.zoom;
     camera.updateProjectionMatrix();
     camera.projectionMatrix.elements[8] = middle.x * camera.zoom - 2 * s.x;
     camera.projectionMatrix.elements[9] = middle.y * camera.zoom + 2 * s.y + (mobile ? -0.04 : 0);
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     uniforms.unproject.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
-    const floor = Math.min(...slots.map((slot) => kitAt(slot).bottom));
+    const floor = Math.min(...subjects.map(({ kit }) => kit.bottom));
     set('tableY', floor);
     set('scaleImage', s.zoom);
     const center = point(0, floor, aim.z).project(camera);
@@ -285,7 +285,7 @@ export function makeStudio(canvas) {
     const mm = focalAt(s[slot]);
     selectBody(kit.body);
     mount.show(kit, mm);
-    body.userData.setAperture?.(apertureAt(kit.lens, mm));
+    body.userData.setAperture?.(kit.lens.contacts === false ? null : apertureAt(kit.lens, mm));
   }
   function renderInto(dest, cam) {
     renderer.setRenderTarget(dest);
@@ -337,7 +337,7 @@ export function makeStudio(canvas) {
     height = Math.max(1, canvas.clientHeight);
     ratio = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(2800000 / (width * height)));
   }
-  function paint(factor = ratio, interactive = false) {
+  function paint(factor = ratio, interactive = false, lineup = null) {
     const compare = s.mode === 'compare',
       slots = compare ? ['a', 'b'] : ['a'];
     const w = Math.round(width * factor),
@@ -376,8 +376,10 @@ export function makeStudio(canvas) {
     set('split', s.split);
     set('difference', s.outline);
     set('reflection', s.reflect / 100);
-    alignCamera(slots, len, width / height);
-    lamps(false, len);
+    const subjects = lineup ?? slots.map((slot) => ({ kit: kitAt(slot), length: lengths[s[slot]] }));
+    const span = Math.max(...subjects.map((subject) => subject.length));
+    alignCamera(subjects, span, width / height, !!lineup);
+    lamps(false, span);
     show('a');
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
@@ -469,6 +471,44 @@ export function makeStudio(canvas) {
     resize();
     return pictures;
   }
+  // Use one projection and one set of lights for every option, including
+  // any adapter. This keeps the body the same size in all six pictures.
+  function lineup(indices, yaw, pitch) {
+    const keep = { ...s };
+    const result = [];
+    try {
+      Object.assign(s, {
+        mode: 'fit',
+        yaw,
+        pitch,
+        zoom: 1,
+        x: 0,
+        y: 0,
+        scene: 0,
+        exposure: 0,
+        power: 110,
+        azimuth: -45,
+        altitude: 42,
+        reflect: 64,
+      });
+      width = 800;
+      height = 520;
+      const subjects = indices.map((index) => {
+        const kit = kitAt('a', index);
+        return { kit, length: mount.show(kit, focalAt(index)) };
+      });
+      for (const index of indices) {
+        s.a = index;
+        paint(1, false, subjects);
+        result.push({ index, image: canvas.toDataURL('image/png') });
+      }
+    } finally {
+      Object.assign(s, keep);
+      resize();
+      paint();
+    }
+    return result;
+  }
   function photo() {
     paint(2048 / Math.max(width, height));
     const image = canvas.toDataURL('image/png');
@@ -479,6 +519,7 @@ export function makeStudio(canvas) {
   return {
     mini,
     previews,
+    lineup,
     compareLine,
     paint,
     hit,
