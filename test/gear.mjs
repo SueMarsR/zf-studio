@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { Box3 } from 'three';
 import { readGear, buildPage } from '../scripts/build-page.mjs';
 import { createInventory, apertureAt, makeKit } from '../src/gear/registry.js';
+import { bodies } from '../src/gear/bodies.js';
 import { createMount } from '../src/gear/mount.js';
 
 const {
@@ -85,4 +86,20 @@ test('Mount position, physical span, zoom travel and reusing the same ring are i
     [2, 2, 2.8, 4]
   );
   assert.equal(apertureAt(native, 50), 2);
+});
+
+test('The 50mm is a fixed-length native lens on both Nikon bodies', async () => {
+  const { lenses } = await readGear();
+  const fifty = createInventory({ lenses }).lenses.find((l) => l.id === '50');
+  assert.deepEqual(fifty.stops, [50]);
+  assert.equal(fifty.extension, 0);
+  assert.equal(fifty.diameter, 76);
+  for (const body of Object.values(bodies)) {
+    const kit = makeKit(fifty, null, body);
+    assert.equal(kit.weight, body.weight + 415);
+    assert.equal(kit.bottom, body.bottom);
+    assert.equal(kit.offset, 0);
+    assert.equal(apertureAt(fifty, 50), 1.8);
+    assert.equal(kit.length, 86.5);
+  }
 });

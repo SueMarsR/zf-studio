@@ -1,0 +1,16 @@
+{
+  "id": "50",
+  "name": "NIKKOR Z 50mm f/1.8 S",
+  "mount": "Nikon Z",
+  "type": "标准定焦",
+  "stops": [50],
+  "f": "f/1.8 S",
+  "aperture": 1.8,
+  "weight": 415,
+  "diameter": 76,
+  "length": 86.5,
+  "filter": 62,
+  "focus": "0.40",
+  "model": "create50",
+  "source": "https://imaging.nikon.com/imaging/lineup/lens/z-mount/z_50mmf18s/"
+}

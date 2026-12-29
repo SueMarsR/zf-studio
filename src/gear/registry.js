@@ -1,6 +1,6 @@
 // The origin is the camera's flange, in mm. An adapter's length is the
 // installed distance between its two mating planes, not the case length.
-export const bodySpec = { mount: 'Nikon Z', weight: 710, bottom: -39, width: 144 };
+import { bodies, mountName } from './bodies.js';
 
 function check(ok, id, message) {
   if (!ok) throw new Error(`器材 ${id} · ${message}`);
@@ -93,11 +93,11 @@ export function apertureAt(lens, mm) {
   return value;
 }
 
-export function makeKit(lens, adapter = null) {
-  const native = lens.mount === bodySpec.mount;
+export function makeKit(lens, adapter = null, body = bodies.zf) {
+  const native = lens.mount === mountName;
   const permitted = native
     ? !adapter
-    : adapter?.bodyMount === bodySpec.mount &&
+    : adapter?.bodyMount === mountName &&
       adapter.lensMount === lens.mount &&
       (!lens.adapterIds || lens.adapterIds.includes(adapter.id));
   check(permitted, lens.id, '镜头、转接环和机身卡口不匹配');
@@ -113,13 +113,8 @@ export function makeKit(lens, adapter = null) {
     offset,
     foot,
     length,
-    weight: bodySpec.weight + lens.weight + (adapter?.weight || 0),
-    bottom: Math.min(
-      bodySpec.bottom,
-      -lens.diameter / 2,
-      -(adapter?.diameter || 0) / 2,
-      foot?.bottom ?? 0
-    ),
+    weight: body.weight + lens.weight + (adapter?.weight || 0),
+    bottom: Math.min(body.bottom, -lens.diameter / 2, -(adapter?.diameter || 0) / 2, foot?.bottom ?? 0),
   };
 }
 
@@ -138,17 +133,17 @@ export function createInventory({ lenses, adapters = [] }) {
   const items = lenses.map(validateLens);
   const kits = [];
   for (const lens of items) {
-    if (lens.mount === bodySpec.mount) {
+    if (lens.mount === mountName) {
       check(lens.adapterIds == null, lens.id, '原生镜头不使用转接环');
       kits.push(makeKit(lens));
       continue;
     }
-    const matching = adapters.filter((a) => a.lensMount === lens.mount && a.bodyMount === bodySpec.mount);
+    const matching = adapters.filter((a) => a.lensMount === lens.mount && a.bodyMount === mountName);
     const ids = lens.adapterIds ?? matching.map((a) => a.id);
     check(
       Array.isArray(ids) && ids.length > 0 && new Set(ids).size === ids.length,
       lens.id,
-      '需要 ' + lens.mount + ' → ' + bodySpec.mount + ' 转接环，或检查 adapterIds 是否为空或重复'
+      '需要 ' + lens.mount + ' → ' + mountName + ' 转接环，或检查 adapterIds 是否为空或重复'
     );
     for (const id of ids) {
       const adapter = matching.find((a) => a.id === id);

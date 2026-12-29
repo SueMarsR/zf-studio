@@ -1,8 +1,18 @@
 import { makeStudio } from './stage.js';
-import { state as s, catalog, lenses, kitIndex, chosenKit, lensName, views, dials } from './catalog.js';
-import { fitPanel, comparePanel, studioPanel } from './controls.js';
+import {
+  state as s,
+  catalog,
+  kitAt,
+  lenses,
+  kitIndex,
+  chosenKit,
+  lensName,
+  views,
+  dials,
+} from './catalog.js';
+import { bodyOptions, fitPanel, comparePanel, studioPanel } from './controls.js';
 import { icon } from './icons.js';
-import { bodySpec } from './gear/registry.js';
+import { bodies } from './gear/bodies.js';
 
 const $ = (selector) => document.querySelector(selector);
 const all = (selector) => [...document.querySelectorAll(selector)];
@@ -61,16 +71,22 @@ function refresh() {
   stage.classList.toggle('comparing', compare);
   stage.classList.toggle('light', s.scene === 2);
   stage.classList.toggle('warm', s.scene === 3);
+  const body = kitAt().body;
+  $('#bodyPicker').value = body.id;
+  $('.cameraName h1').innerHTML = body.id === 'zf' ? 'Nikon Z<span class="italic">f</span>' : body.name;
   $('#installed').textContent = lensName(s.a);
   $('.intro').hidden = compare;
   $('.compareHeader').hidden = divider.hidden = !compare;
   for (const id of ['a', 'b']) {
-    const kit = catalog[s[id]],
+    const kit = kitAt(id),
       tag = id.toUpperCase();
     const label = $('#label' + tag);
     label.innerHTML = `<span class="badge ${id}">${tag}</span><span class="kitLabel"><span></span></span>`;
     const content = label.querySelector('.kitLabel');
-    content.firstChild.textContent = kit.lens.label;
+    content.firstChild.textContent = kit.body.name;
+    const glass = document.createElement('small');
+    glass.textContent = kit.lens.label;
+    content.append(glass);
     if (kit.adapter) {
       const ring = document.createElement('small');
       ring.textContent = kit.adapter.name;
@@ -108,7 +124,8 @@ function renderPanel() {
   }
 }
 function dimensions() {
-  const kit = catalog[s.a],
+  const kit = kitAt(),
+    { left, width, shoulder } = kit.body,
     len = studio.lengths[s.a];
   const reach = $('[data-reach]');
   if (reach) reach.textContent = (len !== kit.length ? '≈ ' : '') + Number(len.toFixed(2)) + ' mm';
@@ -133,7 +150,7 @@ function dimensions() {
       <text x="${midX}" y="${midY + 4.5}" font-size="13" font-weight="500" text-anchor="middle" stroke="none" fill="#ffdf45">${text}</text></g>`;
   }
   svg.innerHTML =
-    line([-80, 56, -26], [64, 56, -26], bodySpec.width + ' mm') +
+    line([left, shoulder + 12, -26], [left + width, shoulder + 12, -26], width + ' mm') +
     line(
       [0, guide, 0],
       [0, guide, len],
@@ -186,11 +203,16 @@ function go(n, reset = false, instant = false) {
   refreshView();
   schedule();
 }
+// A side view separates different lens lengths. With a shared lens it hides
+// both bodies behind the same half of the wipe, so start from the front.
+function comparisonView() {
+  return s.a === s.b ? 1 : 2;
+}
 function reset() {
   s.tool = 'rotate';
   s.lightsPick = false;
   if (s.mode === 'studio') renderPanel();
-  go(s.mode === 'compare' ? 2 : 0, true);
+  go(s.mode === 'compare' ? comparisonView() : 0, true);
   refresh();
 }
 function spin() {
@@ -204,17 +226,17 @@ function spin() {
   schedule();
 }
 function setMode(mode) {
-  if (s.mode === mode || (mode === 'compare' && catalog.length < 2)) return;
+  if (s.mode === mode) return;
   stop();
   const before = s.mode;
   s.mode = mode;
+  $('#toast').hidden = true;
   s.lightsPick = false;
   s.tool = 'rotate';
   s.measure = false;
-  if (s.a === s.b) s.b = (s.a + 1) % catalog.length;
   if (mode === 'compare') {
     s.split = 0.5;
-    go(2, true, true);
+    go(comparisonView(), true, true);
   } else if (before === 'compare') go(0, true, true);
   else if (mode === 'fit') {
     s.zoom = 1;
@@ -227,13 +249,27 @@ function setMode(mode) {
   if (matchMedia('(max-width:900px)').matches) window.scrollTo(0, 0);
   schedule();
 }
+function switchBody(id, slot = 'a') {
+  if (!bodies[id] || s.body[slot] === id) return;
+  // When both slots carry the same lens, swap bodies to keep the pair distinct.
+  const other = slot === 'a' ? 'b' : 'a';
+  if (s.a === s.b && s.body[other] === id) s.body[other] = s.body[slot];
+  s.body[slot] = id;
+  refreshGear();
+}
 function install(i, id = 'a') {
   if (!catalog[i] || i === s[id]) return;
   const other = id === 'a' ? 'b' : 'a';
-  if (s[other] === i) s[other] = s[id];
+  if (s[other] === i && s.body.a === s.body.b) s[other] = s[id];
   s[id] = i;
   s.preferred.set(catalog[i].lens.id, i);
-  if (s.mode === 'compare') s.split = 0.5;
+  refreshGear();
+}
+function refreshGear() {
+  if (s.mode === 'compare') {
+    s.split = 0.5;
+    if (s.a === s.b && s.view === 2) go(comparisonView(), true, true);
+  }
   if (s.mode === 'fit' || s.zoom > 1.6 || Math.abs(s.x) + Math.abs(s.y) > 0.25) {
     s.zoom = 1;
     s.x = 0;
@@ -283,8 +319,10 @@ function dial(name, n) {
 function focusedDials() {
   go(3, true, true);
   studio.draw(true);
-  const [x, y] = studio.project([-7, 47, -24]);
-  const base = studio.project([66, 47, -24])[0] - studio.project([-81, 47, -24])[0];
+  const { left, width, shoulder } = kitAt().body;
+  const project = (x) => studio.project([x, shoulder + 3, -24]);
+  const [x, y] = project(left + width / 2);
+  const base = project(left + width)[0] - project(left)[0];
   s.zoom = clamp(
     Math.min(canvas.clientWidth * 0.78, canvas.clientHeight * 1.18) / Math.abs(base),
     1,
@@ -328,13 +366,12 @@ function capture() {
   };
   const image = studio.photo();
   photo.src = save.href = image;
-  const filename = (i) => {
-    const { lens, adapter } = catalog[i];
+  const filename = (slot) => {
+    const { body, lens, adapter } = kitAt(slot);
     const name = /^\d+(-\d+)?$/.test(lens.id) ? lens.id + 'mm' : lens.id;
-    return name + (adapter ? '+' + adapter.id : '');
+    return body.file + '-' + name + (adapter ? '+' + adapter.id : '');
   };
-  save.download =
-    'Nikon-Zf-' + filename(s.a) + (s.mode === 'compare' ? '-vs-' + filename(s.b) : '') + '.png';
+  save.download = filename('a') + (s.mode === 'compare' ? '-vs-' + filename('b') : '') + '.png';
   $('#photoBox').showModal();
 }
 function buttons() {
@@ -400,8 +437,14 @@ function buttons() {
         renderPanel();
         studio.compareLine();
         break;
+      case 'sameLens':
+        s.b = s.a;
+        if (s.body.a === s.body.b) s.body.b = Object.keys(bodies).find((id) => id !== s.body.a);
+        refreshGear();
+        break;
       case 'swap':
         [s.a, s.b] = [s.b, s.a];
+        [s.body.a, s.body.b] = [s.body.b, s.body.a];
         refresh();
         renderPanel();
         schedule();
@@ -421,14 +464,16 @@ function buttons() {
   panel.addEventListener('input', (e) => {
     if (e.target.type === 'range') setSlider(e.target.id, e.target.valueAsNumber);
   });
+  $('#bodyPicker').addEventListener('change', (e) => switchBody(e.target.value));
   panel.addEventListener('change', (e) => {
-    const { dial: name, select: id } = e.target.dataset;
+    const { dial: name, select: id, body } = e.target.dataset;
+    if (body) return switchBody(e.target.value, body);
     if (id) {
       const slot = id === 'b' ? 'b' : 'a';
       const lens = lenses[+e.target.value];
       let i = chosenKit(lens);
       const other = s[slot === 'a' ? 'b' : 'a'];
-      if (s.mode === 'compare' && i === other) {
+      if (s.mode === 'compare' && s.body.a === s.body.b && i === other) {
         const alt = catalog.findIndex((kit, j) => kit.lens.id === lens.id && j !== other);
         if (alt >= 0) i = alt;
       }
@@ -619,7 +664,7 @@ function gestures() {
 function init() {
   try {
     studio = makeStudio(canvas);
-    $('[data-mode=compare]').hidden = catalog.length < 2;
+    $('#bodyPicker').innerHTML = bodyOptions('a');
     refresh();
     renderPanel();
     buttons();

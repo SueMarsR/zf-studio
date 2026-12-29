@@ -79,6 +79,13 @@ test('Offline extension – generic lenses, interchangeable adapters, comparison
   assert.match(await panelText(), /1045g/);
   assert.match(await page.textContent('#dimensions'), /75\s*mm/);
   assert.ok(before !== (await image()), 'Changing the ring must also update the 3D view');
+  await page.selectOption('#bodyPicker', 'z5ii');
+  await settle();
+  assert.equal(await adapterA.inputValue(), thick.id);
+  assert.match(await panelText(), /1035g/);
+  assert.match(await page.textContent('#dimensions'), /75\s*mm/);
+  await page.selectOption('#bodyPicker', 'zf');
+  await settle();
   await page.locator('#capture').click();
   const filename = await page.getAttribute('#save', 'download');
   assert.ok(filename.includes(adapted.id) && filename.includes(thick.id));

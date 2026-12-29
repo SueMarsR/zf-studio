@@ -1,6 +1,16 @@
-import { catalog, lenses, lensIndex, chosenKit, focalAt, scenes, dials, state as s } from './catalog.js';
+import {
+  catalog,
+  kitAt,
+  lenses,
+  lensIndex,
+  chosenKit,
+  focalAt,
+  scenes,
+  dials,
+  state as s,
+} from './catalog.js';
 import { icon } from './icons.js';
-import { bodySpec } from './gear/registry.js';
+import { bodies, mountName } from './gear/bodies.js';
 
 const html = (text) =>
   String(text)
@@ -21,6 +31,14 @@ const options = (items, n) =>
   items
     .map((item, i) => `<option value="${i}" ${i === n ? 'selected' : ''}>${html(item)}</option>`)
     .join('');
+export function bodyOptions(slot) {
+  return Object.values(bodies)
+    .map(
+      (body) =>
+        `<option value="${body.id}" ${s.body[slot] === body.id ? 'selected' : ''}>${html(body.name)}</option>`
+    )
+    .join('');
+}
 function lensSelect(id, i) {
   const items = lenses.map((l) =>
     lenses.some((other) => other.id !== l.id && other.label === l.label) ? l.name : l.label
@@ -31,7 +49,7 @@ function adapterSelect(slot) {
   const kit = catalog[s[slot]];
   if (!kit.adapter) return '';
   const choices = catalog.filter((item) => item.lens.id === kit.lens.id).map((item) => item.adapter);
-  const title = html(kit.lens.mount) + ' → ' + bodySpec.mount;
+  const title = html(kit.lens.mount) + ' → ' + mountName;
   return `<div class="adapter">
     <div class="row"><span>转接环</span><small>${title}</small></div>
     <select aria-label="${slot.toUpperCase()} 组转接环" class="selectLens" data-adapter="${slot}" ${choices.length === 1 ? 'disabled' : ''}>
@@ -73,12 +91,12 @@ function focal(i) {
 }
 
 export function fitPanel(images) {
-  const kit = catalog[s.a],
+  const kit = kitAt(),
     current = kit.lens;
   const cards = lenses
     .map((l, i) => {
       const active = l.id === current.id;
-      const describe = l.shortName || l.f + (l.mount === bodySpec.mount ? '' : ' · ' + l.mount);
+      const describe = l.shortName || l.f + (l.mount === mountName ? '' : ' · ' + l.mount);
       return `<button class="lens ${active ? 'active' : ''}" data-lens="${active ? s.a : chosenKit(l)}" data-lens-id="${l.id}" aria-pressed="${active}" aria-label="${html(l.name)}" title="${html(l.name)}">
       <img src="${images[i]}" draggable="false" alt="">
       <span class="lensName"><span class="focal">${l.range}<span class="mm">mm</span></span><span class="desc">${html(describe)}</span></span>
@@ -86,7 +104,7 @@ export function fitPanel(images) {
     </button>`;
     })
     .join('');
-  const controls = ['isoDial', 'shutterDial', 'evDial']
+  const controls = kit.body.dials
     .map((key) => {
       const d = dials[key];
       return `<label class="dial">${d.label}<select data-dial="${key}" aria-label="${d.name}">${options(d.values, d.index)}</select></label>`;
@@ -94,7 +112,7 @@ export function fitPanel(images) {
     .join('');
   return `<section class="group">
     ${title('我的镜头', `<span class="counter"><b>${count(lensIndex(s.a) + 1)}</b> / ${count(lenses.length)}</span>`)}
-    <div class="lensList${lenses.length > 3 ? ' extended' : ''}">${cards}</div>
+    <div class="lensList${lenses.length > 4 ? ' extended' : lenses.length === 4 ? ' four' : ''}">${cards}</div>
     ${adapterSelect('a')}
     ${focal(s.a)}
   </section>
@@ -105,6 +123,7 @@ export function fitPanel(images) {
     ${kit.adapter ? row('安装长度 <small>含转接环</small>', '<span data-reach>' + mm(kit.length) + '</span>') : ''}
     ${row('滤镜口径', filter(current))}
     ${row('最近对焦距离', focus(current))}
+    ${row('机身重量', grams(kit.body.weight))}
     ${row('镜头重量' + (current.weightNote ? ' <small>' + html(current.weightNote) + '</small>' : ''), grams(current.weight))}
     ${row('组合重量 <small>含电池和存储卡</small>', grams(kit.weight))}
   </section>
@@ -116,10 +135,15 @@ export function fitPanel(images) {
 
 export function comparePanel(images) {
   const pair = (id) =>
-    `<div class="pair"><span class="badge ${id}">${id.toUpperCase()}</span><img src="${images[lensIndex(s[id])]}" alt="">${lensSelect(id, s[id])}</div>${adapterSelect(id)}`;
+    `<div class="pair"><span class="badge ${id}">${id.toUpperCase()}</span><img src="${images[lensIndex(s[id])]}" alt="">
+      <div class="pairChoices">
+        <select class="selectLens" data-body="${id}" aria-label="${id.toUpperCase()} 组机身">${bodyOptions(id)}</select>
+        ${lensSelect(id, s[id])}
+      </div>
+    </div>${adapterSelect(id)}`;
+  const selected = [kitAt('a'), kitAt('b')];
   const table = (label, fn) =>
-    `<div class="row tableRow"><span>${label}</span><strong>${fn(catalog[s.a])}</strong><strong>${fn(catalog[s.b])}</strong></div>`;
-  const selected = [catalog[s.a], catalog[s.b]];
+    `<div class="row tableRow"><span>${label}</span><strong>${fn(selected[0])}</strong><strong>${fn(selected[1])}</strong></div>`;
   const rings = selected.some((kit) => kit.adapter);
   const notes = [
     ...new Set(
@@ -127,13 +151,22 @@ export function comparePanel(images) {
     ),
   ];
   return `<section class="group">
-    ${title('对比镜头', `<button id="swap" title="交换镜头" aria-label="交换镜头">${icon('arrows')}</button>`)}
+    ${title(
+      '对比组合',
+      `<div class="pairActions"><button class="text" id="sameLens" title="保留 A 组镜头，给 B 组换上另一台机身" ${s.a === s.b ? 'disabled' : ''}>同镜头比机身</button>
+       <button id="swap" title="交换两组器材" aria-label="交换两组器材">${icon('arrows')}</button></div>`
+    )}
     ${pair('a')}${pair('b')}
     <button class="switch ${s.outline ? 'on' : ''}" aria-pressed="${s.outline}" id="outline">轮廓差异<i></i></button>
     <p class="notes">${s.outline ? '绿色和橙色分别标记 A 和 B 独有的轮廓区域。' : '两套组合按机身卡口对齐，拖动分界线对比。'}</p>
     </section>
     <section class="group">
       ${title('规格对比')}
+      ${table('机身', (k) => k.body.name.replace('Nikon ', ''))}
+      ${table('机身宽度', (k) => mm(k.body.width))}
+      ${table('机身高度', (k) => mm(k.body.height))}
+      ${table('机身厚度', (k) => mm(k.body.depth))}
+      ${table('机身重量', (k) => grams(k.body.weight))}
       ${table('镜头', (k) => k.lens.range + ' mm')}
       ${table('最大光圈', (k) => html(k.lens.f.split(' ')[0]))}
       ${table('镜身长度', (k) => mm(k.lens.length))}

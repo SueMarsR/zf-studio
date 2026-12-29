@@ -304,6 +304,37 @@ h1 .italic {
   font-size: 1.22em;
   line-height: 0.8;
 }
+.cameraName {
+  position: relative;
+  display: inline-flex;
+  gap: 14px;
+  align-items: center;
+  pointer-events: auto;
+}
+.cameraName [data-icon] {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  color: inherit;
+  background: #96a2b526;
+  border: 1px solid #a2abb850;
+}
+.cameraName:hover [data-icon],
+.cameraName:focus-within [data-icon] {
+  color: #17181b;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+#bodyPicker {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  opacity: 0;
+  cursor: pointer;
+}
 #installed {
   font-size: clamp(13px, 1.06vw, 17px);
   color: #c5ceda;
@@ -698,6 +729,13 @@ input[type='range']::-moz-range-thumb {
   text-align: center;
   min-width: 0;
 }
+.dial:only-child {
+  grid-column: 1 / -1;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+}
 .dial select,
 .selectLens {
   border: 1px solid #ffffff10;
@@ -791,10 +829,29 @@ input[type='range']::-moz-range-thumb {
   width: 22%;
   filter: drop-shadow(0 4px 4px #0006);
 }
-.pair .selectLens {
-  font-size: 14px;
+.pairChoices {
+  display: grid;
   flex: 1;
   min-width: 0;
+  gap: 5px;
+}
+.pair .selectLens {
+  height: 34px;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.pairActions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+#sameLens:disabled {
+  color: var(--muted);
+  cursor: default;
+  background: transparent;
+}
+.pair + .switch {
+  margin-top: 5px;
 }
 .switch {
   width: 100%;
@@ -1367,9 +1424,7 @@ dialog .notes {
 }
 #stage.closeup .intro {
   opacity: 0;
-}
-#stage.closeup .intro button {
-  pointer-events: none;
+  visibility: hidden;
 }
 #stage .intro {
   transition: opacity 0.18s;
@@ -1453,6 +1508,16 @@ dialog .notes {
 }
 
 @media (min-width: 901px) {
+  .lensList.four {
+    gap: 7px;
+  }
+  .lensList.four .lens {
+    height: clamp(54px, calc(10vh - 32px), 94px);
+    padding-block: 4px;
+  }
+  .lensList.four .desc {
+    margin-top: 3px;
+  }
   .lensList.extended {
     max-height: clamp(225px, 33vh, 354px);
     overflow-y: auto;
@@ -1463,6 +1528,35 @@ dialog .notes {
   }
 }
 @media (max-width: 900px) {
+  .cameraName {
+    gap: 9px;
+  }
+  .cameraName [data-icon] {
+    width: 22px;
+    height: 22px;
+  }
+  .cameraName svg {
+    width: 16px;
+    height: 16px;
+  }
+  .lensList.four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .lensList.four .lens {
+    padding-inline: 2px;
+  }
+  .lensList.four .focal {
+    font-size: clamp(12px, 3.55vw, 16px);
+    white-space: nowrap;
+  }
+  .lensList.four .mm {
+    font-size: 0.78em;
+  }
+  .lensList.four .desc {
+    font-size: clamp(10px, 2.75vw, 12px);
+    letter-spacing: 0;
+  }
   .lensList.extended {
     grid-template-columns: none;
     grid-auto-columns: minmax(104px, 29%);
@@ -1480,5 +1574,21 @@ dialog .notes {
   }
   .lensList.extended + .adapter {
     margin-top: 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .lensList.four {
+    gap: 4px;
+  }
+  .lensList.four .focal {
+    font-size: 11.5px;
+    letter-spacing: -0.5px;
+  }
+  .lensList.four .mm {
+    margin-left: 0;
+  }
+  .cameraName h1 {
+    font-size: 25px;
   }
 }

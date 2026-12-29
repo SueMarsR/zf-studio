@@ -1,0 +1,38 @@
+// Every body uses the center of the Z mount as its origin. Width, height,
+// depth and loaded weight are nominal. The framing limits are model-specific.
+export const mountName = 'Nikon Z';
+export const bodies = {
+  zf: {
+    id: 'zf',
+    name: 'Nikon Z f',
+    file: 'Nikon-Zf',
+    weight: 710,
+    width: 144,
+    height: 103,
+    depth: 49,
+    left: -80,
+    bottom: -39,
+    shoulder: 44,
+    rear: -45,
+    eyecup: -48,
+    dials: ['isoDial', 'shutterDial', 'evDial'],
+    source: 'https://imaging.nikon.com/imaging/lineup/mirrorless/z_f/',
+  },
+  z5ii: {
+    id: 'z5ii',
+    name: 'Nikon Z5II',
+    file: 'Nikon-Z5II',
+    weight: 700,
+    width: 134,
+    height: 100.5,
+    depth: 72,
+    left: -85.5,
+    bottom: -41.5,
+    shoulder: 42.6,
+    rear: -48,
+    eyecup: -60.5,
+    gripWidth: 35,
+    dials: ['modeDial'],
+    source: 'https://imaging.nikon.com/imaging/lineup/mirrorless/z5_2/',
+  },
+};

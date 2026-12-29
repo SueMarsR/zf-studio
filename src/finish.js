@@ -10,6 +10,7 @@ uniform sampler2D mainA, mainB, mirrorMap;
 uniform float aspect, split, level, reach, radius, reflection, tableY, scaleImage;
 uniform bool compare, difference, thumbnail;
 uniform vec3 foot;
+uniform vec4 bodyA, bodyB;
 uniform vec2 ring;
 uniform int preset;
 uniform mat4 unproject;
@@ -71,11 +72,16 @@ void main(){
   vec3 ray=normalize(target.xyz/target.w-eye);
   if(eye.y > tableY && ray.y<-.00001){
     vec2 hit=eye.xz+(tableY-eye.y)*ray.xz/ray.y;
-    float d = max(0.,roundedBox(hit-vec2(-8.,-23.),vec2(71.,18.),9.));
+    vec4 body = compare && st.x>split ? bodyB : bodyA;
+    float d = max(0.,roundedBox(hit-vec2(body.x+body.y*.5,-23.),vec2(body.y*.5-1.,18.),9.));
+    if(body.w>0.){
+      float grip=max(0.,roundedBox(hit-vec2(body.x+body.w*.5,0.),vec2(body.w*.5-1.,21.),10.));
+      d=min(d,grip);
+    }
     float barrelLength=reach-ring.x;
     float h=max(0.,roundedBox(hit-vec2(0.,ring.x+barrelLength*.52),
       vec2(radius*.40,barrelLength*.47),min(radius*.30,barrelLength*.4)));
-    float bodyGap=max(0.,-39.-tableY), lensGap=max(0.,-radius-tableY);
+    float bodyGap=max(0.,body.z-tableY), lensGap=max(0.,-radius-tableY);
     float soft=exp(-sq(d/(29.+bodyGap)))*.74 + exp(-sq(h/(36.+lensGap)))*.61;
     float contact=exp(-d/(5.+bodyGap))*.85*exp(-bodyGap*.044)+exp(-h/(7.+lensGap))*.72*exp(-lensGap*.072);
     if(foot.y>0.){

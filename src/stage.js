@@ -1,9 +1,10 @@
 import * as T from 'three';
 import { createBody } from './body.js';
+import { createZ5II } from './bodies/z5ii.js';
 import { createMount } from './gear/mount.js';
 import { apertureAt } from './gear/registry.js';
 import { vertexShader, fragmentShader } from './finish.js';
-import { catalog, lenses, kitIndex, focalAt, state as s, dials } from './catalog.js';
+import { catalog, kitAt, lenses, kitIndex, focalAt, state as s, dials } from './catalog.js';
 
 const rad = T.MathUtils.degToRad;
 const unit = (yaw, pitch) => new T.Vector3().setFromSphericalCoords(1, rad(90 - pitch), rad(yaw));
@@ -62,9 +63,13 @@ function barrelPoints(points, start, end, diameter) {
 function hull(kit, len, thumbnail = false) {
   const points = [];
   if (!thumbnail) {
-    for (const x of [-80, 64])
-      for (const y of [-39, 44]) for (const z of [-45, -5]) points.push(point(x, y, z));
-    for (const x of [-21, 21]) for (const z of [-48, 0]) points.push(point(x, 64, z));
+    const { left, width, height, bottom, shoulder, rear, eyecup, gripWidth, depth } = kit.body;
+    for (const x of [left, left + width])
+      for (const y of [bottom, shoulder]) for (const z of [rear, -5]) points.push(point(x, y, z));
+    for (const x of [-21, 21]) for (const z of [eyecup, 0]) points.push(point(x, bottom + height, z));
+    if (gripWidth)
+      for (const x of [left, left + gripWidth])
+        for (const y of [bottom, shoulder]) points.push(point(x, y, rear + depth));
     if (kit.adapter) barrelPoints(points, 0, kit.offset, kit.adapter.diameter);
   }
   barrelPoints(points, thumbnail ? 0 : kit.offset, len, kit.lens.diameter);
@@ -89,10 +94,25 @@ export function makeStudio(canvas) {
     camera = new T.PerspectiveCamera(22, 1, 2, 6500),
     mirror = camera.clone();
   scene.environment = softboxes(renderer);
-  const body = createBody(),
-    mount = createMount();
-  scene.add(body, mount.group);
-  const parts = Object.fromEntries(Object.keys(dials).map((k) => [k, body.getObjectByName(k)]));
+  const mount = createMount();
+  scene.add(mount.group);
+  const factories = { zf: createBody, z5ii: createZ5II };
+  const models = new Map();
+  let body, parts;
+  function selectBody(spec) {
+    if (!models.has(spec.id)) {
+      const model = factories[spec.id]();
+      const controls = Object.fromEntries(spec.dials.map((key) => [key, model.getObjectByName(key)]));
+      models.set(spec.id, { model, controls });
+      scene.add(model);
+    }
+    const { model, controls } = models.get(spec.id);
+    if (body === model) return;
+    if (body) body.visible = false;
+    body = model;
+    body.visible = true;
+    parts = controls;
+  }
   const key = new T.DirectionalLight(),
     rim = key.clone(),
     fill = key.clone(),
@@ -144,6 +164,8 @@ export function makeStudio(canvas) {
     eye: camera.position,
     tableCenter: new T.Vector2(),
     tableY: 0,
+    bodyA: new T.Vector4(),
+    bodyB: new T.Vector4(),
     reach: 0,
     radius: 0,
     split: 0.5,
@@ -217,7 +239,7 @@ export function makeStudio(canvas) {
     renderer.toneMappingExposure = thumb ? 1.3 : Math.pow(2, s.exposure);
   }
 
-  function alignCamera(indices, len, aspect) {
+  function alignCamera(slots, len, aspect) {
     const aim = point(-4, 3, len * 0.5 - 23);
     const axis = Math.max(
       Math.abs(Math.cos(rad(s.yaw * 2)) * Math.cos(rad(s.pitch))),
@@ -234,8 +256,8 @@ export function makeStudio(canvas) {
     camera.updateMatrixWorld();
     camera.updateProjectionMatrix();
     const limits = new T.Box3();
-    for (const i of indices)
-      for (const v of hull(catalog[i], lengths[i])) limits.expandByPoint(v.project(camera));
+    for (const slot of slots)
+      for (const v of hull(kitAt(slot), lengths[s[slot]])) limits.expandByPoint(v.project(camera));
     const range = limits.getSize(point()),
       middle = limits.getCenter(point());
     const mobile = width < 670 || matchMedia('(max-width:900px)').matches;
@@ -247,7 +269,7 @@ export function makeStudio(canvas) {
     camera.projectionMatrix.elements[9] = middle.y * camera.zoom + 2 * s.y + (mobile ? -0.04 : 0);
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     uniforms.unproject.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
-    const floor = Math.min(...indices.map((i) => catalog[i].bottom));
+    const floor = Math.min(...slots.map((slot) => kitAt(slot).bottom));
     set('tableY', floor);
     set('scaleImage', s.zoom);
     const center = point(0, floor, aim.z).project(camera);
@@ -258,9 +280,12 @@ export function makeStudio(canvas) {
     mirror.projectionMatrix.elements[9] *= -1;
     mirror.projectionMatrixInverse.copy(mirror.projectionMatrix).invert();
   }
-  function show(i) {
-    mount.show(catalog[i], focalAt(i));
-    body.userData.setAperture(apertureAt(catalog[i].lens, focalAt(i)));
+  function show(slot) {
+    const kit = kitAt(slot);
+    const mm = focalAt(s[slot]);
+    selectBody(kit.body);
+    mount.show(kit, mm);
+    body.userData.setAperture?.(apertureAt(kit.lens, mm));
   }
   function renderInto(dest, cam) {
     renderer.setRenderTarget(dest);
@@ -273,7 +298,6 @@ export function makeStudio(canvas) {
   // Reuse the renderer to make the selector images from the actual models.
   function miniatures() {
     const pictures = [];
-    body.visible = false;
     const cam = new T.PerspectiveCamera(21, 1.39, 1, 3000);
     renderer.setSize(300, 216, false);
     mainA.setSize(300, 216);
@@ -305,7 +329,6 @@ export function makeStudio(canvas) {
       pictures.push(canvas.toDataURL());
     }
     set('thumbnail', false);
-    body.visible = true;
     return pictures;
   }
   const mini = miniatures();
@@ -316,12 +339,12 @@ export function makeStudio(canvas) {
   }
   function paint(factor = ratio, interactive = false) {
     const compare = s.mode === 'compare',
-      indices = compare ? [s.a, s.b] : [s.a];
+      slots = compare ? ['a', 'b'] : ['a'];
     const w = Math.round(width * factor),
       h = Math.round(height * factor);
     if (canvas.width !== w || canvas.height !== h) renderer.setSize(w, h, false);
     // Bound the size of multisample attachments on high-DPI displays.
-    const msaa = interactive || w * h * indices.length > 4200000 ? 0 : samples;
+    const msaa = interactive || w * h * slots.length > 4200000 ? 0 : samples;
     if (mainA.samples !== msaa) {
       mainA.dispose();
       mainB.dispose();
@@ -332,9 +355,14 @@ export function makeStudio(canvas) {
       mainB.samples = msaa;
       mainB.setSize(w, h);
     } else if (mainB.width > 1) mainB.setSize(1, 1);
-    for (const i of indices) lengths[i] = mount.show(catalog[i], focalAt(i));
-    const len = Math.max(...indices.map((i) => lengths[i]));
-    const kit = catalog[compare && lengths[s.b] > lengths[s.a] ? s.b : s.a];
+    for (const slot of slots) {
+      const i = s[slot];
+      const { left, width, bottom, gripWidth } = kitAt(slot).body;
+      uniforms[slot === 'a' ? 'bodyA' : 'bodyB'].value.set(left, width, bottom, gripWidth ?? 0);
+      lengths[i] = mount.show(catalog[i], focalAt(i));
+    }
+    const len = Math.max(...slots.map((slot) => lengths[s[slot]]));
+    const kit = kitAt(compare && lengths[s.b] > lengths[s.a] ? 'b' : 'a');
     set('reach', len);
     set('radius', kit.lens.diameter / 2);
     const f = kit.foot;
@@ -348,9 +376,9 @@ export function makeStudio(canvas) {
     set('split', s.split);
     set('difference', s.outline);
     set('reflection', s.reflect / 100);
-    alignCamera(indices, len, width / height);
+    alignCamera(slots, len, width / height);
     lamps(false, len);
-    show(s.a);
+    show('a');
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
     if (!compare && s.reflect > 0 && s.pitch < 75 && s.pitch > -10) {
@@ -359,10 +387,10 @@ export function makeStudio(canvas) {
     } else set('reflection', 0);
     renderInto(mainA, camera);
     if (compare) {
-      show(s.b);
+      show('b');
       renderer.shadowMap.needsUpdate = true;
       renderInto(mainB, camera);
-      show(s.a);
+      show('a');
     }
     finish();
   }
@@ -372,10 +400,10 @@ export function makeStudio(canvas) {
     const ray = raycaster.ray;
     for (const [name, part] of Object.entries(parts)) {
       const center = part.position.clone();
-      center.y += 2;
+      if (name !== 'modeDial') center.y += 2;
       const reach = (center.y - ray.origin.y) / ray.direction.y;
       if (reach < 0) continue;
-      const radius = name === 'evDial' ? 8.9 : 12.3;
+      const radius = name === 'evDial' ? 8.9 : name === 'modeDial' ? 12 : 12.3;
       const p = project(center.toArray());
       const a = project(
         center
@@ -421,10 +449,11 @@ export function makeStudio(canvas) {
     set('difference', s.outline);
     finish();
   }
-  let pictures;
+  const previewCache = new Map();
   function previews() {
-    if (pictures) return pictures;
-    pictures = [];
+    const id = s.body.a;
+    if (previewCache.has(id)) return previewCache.get(id);
+    const pictures = [];
     const keep = { ...s };
     Object.assign(s, { mode: 'studio', a: 0, yaw: -34, pitch: 13, zoom: 1.19, x: 0, y: 0, exposure: 0 });
     width = 272;
@@ -436,6 +465,7 @@ export function makeStudio(canvas) {
       pictures.push(canvas.toDataURL());
     }
     Object.assign(s, keep);
+    previewCache.set(id, pictures);
     resize();
     return pictures;
   }

@@ -1,8 +1,8 @@
 {
   "name": "zf-studio",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "An interactive, local-first Nikon Z f lens and lighting studio",
+  "description": "An interactive, local-first Nikon Z f and Z5II lens and lighting studio",
   "license": "MIT",
   "type": "module",
   "scripts": {

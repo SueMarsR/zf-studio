@@ -1,6 +1,17 @@
 import inventory from 'zf:gear';
+import { bodies } from './gear/bodies.js';
+import { makeKit } from './gear/registry.js';
 
 export const { lenses, kits: catalog } = inventory;
+// Lens and adapter preferences are shared across bodies. Keep slot choices
+// independent without duplicating the lens list or its thumbnail images.
+const byBody = new Map(
+  Object.values(bodies).map((body) => [
+    body.id,
+    catalog.map(({ lens, adapter }) => ({ ...makeKit(lens, adapter, body), body })),
+  ])
+);
+export const kitAt = (slot = 'a') => byBody.get(state.body[slot])[state[slot]];
 export const lensName = (i) =>
   catalog[i].lens.name + (catalog[i].adapter ? ' · ' + catalog[i].adapter.name : '');
 export function kitIndex(lensId, adapterId) {
@@ -12,6 +23,12 @@ export const lensIndex = (i) => lenses.findIndex((l) => l.id === catalog[i].lens
 export const chosenKit = (lens) => state.preferred.get(lens.id) ?? kitIndex(lens.id);
 export const focalAt = (i) => state.focal.get(catalog[i].lens.id);
 export const dials = {
+  modeDial: {
+    label: '拍摄模式',
+    name: '拍摄模式',
+    index: 0,
+    values: ['A', 'M', 'U3', 'U2', 'U1', 'AUTO', 'P', 'S'],
+  },
   shutterDial: {
     label: '快门',
     name: '快门速度',
@@ -44,14 +61,21 @@ export const views = [
   ['背面', 180, 0],
 ];
 export const scenes = ['冷调柔光', '蓝调时刻', '午后白墙', '落日剧场'];
+// Only look up installed gear. A shared link never downloads external data.
+const query = new URLSearchParams(location.search);
+const initialBody = Object.hasOwn(bodies, query.get('body')) ? query.get('body') : 'zf';
+const initialKit = Math.max(0, kitIndex(query.get('lens'), query.get('adapter') ?? undefined));
+const secondKit = lenses.length > 1 ? kitIndex(lenses[1].id) : 1;
+const compareBodies = initialBody !== 'zf' || catalog.length === 1;
 export const state = {
   mode: 'fit',
-  a: 0,
-  b: lenses.length > 1 ? kitIndex(lenses[1].id) : Math.min(1, catalog.length - 1),
+  body: { a: initialBody, b: initialBody === 'zf' && catalog.length === 1 ? 'z5ii' : 'zf' },
+  a: initialKit,
+  b: compareBodies ? initialKit : initialKit === secondKit ? 0 : secondKit,
   split: 0.5,
   outline: false,
   focal: new Map(lenses.map((l) => [l.id, l.stops[0]])),
-  preferred: new Map(),
+  preferred: new Map([[catalog[initialKit].lens.id, initialKit]]),
   view: 0,
   yaw: views[0][1],
   pitch: views[0][2],
