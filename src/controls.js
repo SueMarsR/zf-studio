@@ -1,9 +1,10 @@
 import {
   catalog,
   kitAt,
-  manualPicks,
-  ownLenses,
+  shelfFor,
+  shelves,
   lenses,
+  lensName,
   lensIndex,
   chosenKit,
   focalAt,
@@ -33,6 +34,26 @@ const options = (items, n) =>
   items
     .map((item, i) => `<option value="${i}" ${i === n ? 'selected' : ''}>${html(item)}</option>`)
     .join('');
+const finishName = { black: '黑', silver: '银' };
+export function installedName(index) {
+  const { lens, adapter } = catalog[index];
+  if (shelfFor(lens) === 'm') {
+    const ring = adapter.finish ? finishName[adapter.finish] + '环' : adapter.name;
+    return `${lens.brand} ${lens.series} ${lens.range}mm ${lens.f} · ${finishName[lens.finish]}镜 + ${ring}`;
+  }
+  if (lens.recommendation)
+    return lens.name.replace(' Aspherical', '') + (adapter ? ' + ' + adapter.id.toUpperCase() : '');
+  return lensName(index);
+}
+const reach = (kit) => (kit.lens.lengthEstimated ? '≈ ' : '') + mm(kit.length);
+export function bodySwitch() {
+  return `<div class="bodySwitch" role="group" aria-label="选择机身">${Object.values(bodies)
+    .map(
+      (body) =>
+        `<button data-camera="${body.id}" aria-pressed="${s.body.a === body.id}">${html(body.name)}</button>`
+    )
+    .join('')}</div>`;
+}
 export function bodyOptions(slot) {
   return Object.values(bodies)
     .map(
@@ -95,24 +116,38 @@ function focal(i) {
 export function fitPanel(images) {
   const kit = kitAt(),
     current = kit.lens;
-  const manual = !!current.recommendation;
-  const shelf = manual ? manualPicks : ownLenses;
-  const tab = (id, label, on) => `<button data-shelf="${id}" aria-pressed="${on}">${label}</button>`;
+  const key = shelfFor(current),
+    shelf = shelves[key],
+    manual = key !== 'own';
+  const names = { own: '我的镜头', manual: '手动精选', m: 'M 口' };
+  const tabs = Object.keys(shelves);
   const heading =
-    manualPicks.length && ownLenses.length
-      ? `<div class="shelves">${tab('own', '我的镜头', !manual)}${tab('manual', '手动精选', manual)}</div>`
-      : `<h2>${manual ? '手动精选' : '我的镜头'}</h2>`;
+    tabs.length > 1
+      ? `<div class="shelves">${tabs.map((id) => `<button data-shelf="${id}" aria-pressed="${key === id}">${names[id]}</button>`).join('')}</div>`
+      : `<h2>${names[key]}</h2>`;
   const action = manual
     ? `<button id="lineup" class="text">${icon('grid')}装机图</button>`
     : `<span class="counter"><b>${count(shelf.findIndex((l) => l.id === current.id) + 1)}</b> / ${count(shelf.length)}</span>`;
-  const layout = manual ? ' picks' : shelf.length > 4 ? ' extended' : shelf.length === 4 ? ' four' : '';
+  const layout =
+    key === 'm'
+      ? ' picks mPicks'
+      : manual
+        ? ' picks'
+        : shelf.length > 4
+          ? ' extended'
+          : shelf.length === 4
+            ? ' four'
+            : '';
   const cards = shelf
     .map((l) => {
       const i = lenses.indexOf(l);
       const active = l.id === current.id;
-      const describe = manual
-        ? l.series
-        : l.shortName || l.f + (l.mount === mountName ? '' : ' · ' + l.mount);
+      const describe =
+        key === 'm'
+          ? l.series + ' · ' + finishName[l.finish]
+          : manual
+            ? l.series
+            : l.shortName || l.f + (l.mount === mountName ? '' : ' · ' + l.mount);
       return `<button class="lens ${active ? 'active' : ''}" data-lens="${active ? s.a : chosenKit(l)}" data-lens-id="${l.id}" aria-pressed="${active}" aria-label="${html(l.name)}" title="${html(l.name)}">
       <img src="${images[i]}" draggable="false" alt="">
       <span class="lensName"><span class="focal">${l.range}<span class="mm">mm</span>${manual ? ' ' + html(l.f) : ''}</span><span class="desc">${html(describe)}</span></span>
@@ -127,8 +162,9 @@ export function fitPanel(images) {
     })
     .join('');
   return `<section class="group">
+    <div class="bodyRow"><h2>机身</h2>${bodySwitch()}</div>
     <div class="groupTitle">${heading}${action}</div>
-    <div class="lensList${layout}">${cards}</div>
+    <div class="lensList${layout}" style="--pairs:${Math.ceil(shelf.length / 2)}">${cards}</div>
     ${manual ? `<div class="row pickNote"><strong>${html(current.recommendation)}</strong>${current.source ? `<a href="${html(current.source)}" target="_blank" rel="noopener noreferrer">原厂资料 ↗</a>` : ''}</div>` : ''}
     ${adapterSelect('a')}
     ${manual && current.stops.length === 1 ? '' : focal(s.a)}
@@ -138,8 +174,9 @@ export function fitPanel(images) {
     ${row('镜头类型', (current.manual ? '手动 · ' : '') + html(current.type))}
     ${current.manual ? row('卡口', html(current.mount) + (kit.adapter ? ' · 转接' : ' · 直装')) : ''}
     ${current.contacts !== undefined ? row('电子触点', current.contacts ? '有' : '无') : ''}
-    ${row('镜头尺寸' + (current.extension ? ' <small>收起时</small>' : ''), 'Ø' + current.diameter + ' × ' + mm(current.length))}
-    ${kit.adapter ? row('安装长度 <small>含转接环</small>', '<span data-reach>' + mm(kit.length) + '</span>') : ''}
+    ${row('镜头尺寸' + (current.extension ? ' <small>收起时</small>' : ''), 'Ø' + current.diameter + ' × ' + mm(current.overallLength ?? current.length))}
+    ${current.overallLength ? row('镜头安装面至前端', (current.lengthEstimated ? '≈ ' : '') + mm(current.length)) : ''}
+    ${kit.adapter ? row('安装长度 <small>含转接环</small>', '<span data-reach>' + reach(kit) + '</span>') : ''}
     ${row('滤镜口径', filter(current))}
     ${row(kit.adapter ? '最近对焦 <small>镜头标称</small>' : '最近对焦距离', focus(current))}
     ${row('机身重量', grams(kit.body.weight))}
@@ -189,8 +226,8 @@ export function comparePanel(images) {
       ${table('镜头', (k) => k.lens.range + ' mm')}
       ${selected.some((k) => k.lens.manual) ? table('对焦方式', (k) => (k.lens.manual ? '手动' : k.lens.manual === false ? '自动 / 手动' : '—')) : ''}
       ${table('最大光圈', (k) => html(k.lens.f.split(' ')[0]))}
-      ${table('镜身长度', (k) => mm(k.lens.length))}
-      ${rings ? table('转接环长度', (k) => (k.adapter ? mm(k.offset) : '直装')) + table('安装长度', (k) => mm(k.length)) : ''}
+      ${table('镜身长度', (k) => mm(k.lens.overallLength ?? k.lens.length))}
+      ${rings ? (selected.some((k) => k.adapter?.finish) ? table('转接环颜色', (k) => finishName[k.adapter?.finish] ?? '—') : '') + table('转接环长度', (k) => (k.adapter ? mm(k.offset) : '直装')) + table('安装长度', reach) : ''}
       ${table('最大直径', (k) => mm(k.lens.diameter))}
       ${table('滤镜口径', (k) => filter(k.lens))}
       ${table('最近对焦', (k) => focus(k.lens))}
@@ -228,12 +265,16 @@ export function studioPanel(pictures) {
 export function lineupCards(items) {
   return items
     .map(({ index, image }) => {
-      const { lens, length, weight, adapter } = kitAt('a', index);
+      const kit = kitAt('a', index);
+      const { lens, weight, adapter } = kit;
+      const isM = shelfFor(lens) === 'm';
+      const ring =
+        isM && adapter?.finish ? finishName[adapter.finish] + '环' : adapter ? '含转接环' : 'Z 直装';
       const label = lens.name.startsWith(lens.brand + ' ' + lens.series) ? lens.series : lens.brand;
-      return `<button data-preview="${index}" class="combo" aria-label="试装 ${html(lens.name)}">
+      return `<button data-preview="${index}" class="combo" aria-label="试装 ${html(lens.name)}${isM ? ' · ' + ring : ''}">
       <img src="${image}" alt="">
-      <span class="comboTitle">${html(label)} <b>${lens.range}mm ${html(lens.f)}</b></span>
-      <span class="comboDetails">${adapter ? '含转接环' : 'Z 直装'} · ${mm(length)} · ${grams(weight)}</span>
+      <span class="comboTitle">${html(label)}${isM ? ' · ' + finishName[lens.finish] : ''} <b>${lens.range}mm ${html(lens.f)}</b></span>
+      <span class="comboDetails">${ring} · ${reach(kit)} · ${grams(weight)}</span>
     </button>`;
     })
     .join('');

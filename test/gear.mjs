@@ -125,3 +125,44 @@ test('Manual primes – installed span, weight and separate VM adapter', async (
   const skopar = kits.find((k) => k.lens.id === 'skopar-28');
   assert.throws(() => makeKit(skopar.lens), /不匹配/);
 });
+
+test('M primes default to a matching SHOTEN ring and fit both finishes on both bodies', async () => {
+  const { kits } = createInventory(await readGear());
+  const primes = [
+    ['m-wide', 21, 30, 220],
+    ['leica-35', 35, 35.7, 252],
+    ['leica-50', 50, 52.8, 377],
+  ];
+  for (const [model, focal, length, weight] of primes) {
+    for (const finish of ['black', 'silver']) {
+      const id = model + '-' + finish;
+      const choices = kits.filter((kit) => kit.lens.id === id);
+      const finishes = [finish, finish === 'black' ? 'silver' : 'black'];
+      assert.deepEqual(
+        choices.map((kit) => kit.adapter?.id),
+        finishes.map((color) => 'shoten-' + color),
+        id
+      );
+      const { lens } = choices[0];
+      assert.equal(lens.shelf, 'm');
+      assert.equal(lens.mount, 'Leica M');
+      assert.equal(lens.finish, finish);
+      assert.deepEqual(lens.stops, [focal]);
+      assert.equal(lens.length, length);
+      assert.equal(lens.weight, weight);
+      assert.throws(() => makeKit(lens), /不匹配/);
+      for (const [i, { adapter }] of choices.entries()) {
+        assert.equal(adapter.finish, finishes[i]);
+        assert.equal(adapter.length, 11.8);
+        assert.equal(adapter.weight, 110);
+        for (const body of [bodies.zf, bodies.z5ii]) {
+          const kit = makeKit(lens, adapter, body);
+          assert.equal(kit.id, id + '+' + adapter.id);
+          assert.equal(kit.offset, 11.8);
+          assert.equal(kit.length, length + 11.8);
+          assert.equal(kit.weight, body.weight + weight + 110);
+        }
+      }
+    }
+  }
+});

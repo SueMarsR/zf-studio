@@ -2,7 +2,7 @@
 
 [打开 Zf Studio](https://suemarsr.github.io/zf-studio/) · [下载单文件网页版](https://raw.githubusercontent.com/SueMarsR/zf-studio/gh-pages/index.html)
 
-给黑色 Nikon Z f 和 Z5II 试装四支 NIKKOR Z 镜头和六支全画幅手动定焦镜头。在浏览器里转动机身、比较镜头大小、给器材布光，再拍一张产品照。
+给黑色 Nikon Z f 和 Z5II 试装四支 NIKKOR Z 镜头、六支手动精选镜头，以及三款各有黑银两色的 M 口镜头。在浏览器里转动机身、比较镜头大小、给器材布光，再拍一张产品照。
 
 [直接试装 Z5II + 50mm f/1.8 S](https://suemarsr.github.io/zf-studio/?body=z5ii&lens=50) · [同一支镜头装在 Z f 上](https://suemarsr.github.io/zf-studio/?body=zf&lens=50)
 
@@ -12,13 +12,36 @@
 
 使用支持 WebGL 2 的浏览器打开[在线版](https://suemarsr.github.io/zf-studio/)。离线使用时，可将页面保存为单个 HTML 文件，或从源码构建后打开 `dist/index.html`。这个文件包含程序、三维模型和渲染所需的代码，可以单独复制或放到静态网站。没有账号、后台服务、统计脚本和远程素材请求。
 
+## M 口镜头与转接环
+
+[打开 Z5II 装机图](https://suemarsr.github.io/zf-studio/?body=z5ii&lens=leica-35-black&lineup=1) · [打开黑色 Z f 装机图](https://suemarsr.github.io/zf-studio/?body=zf&lens=leica-35-black&lineup=1) · [Z f 试装银色 35mm 配黑环](https://suemarsr.github.io/zf-studio/?body=zf&lens=leica-35-silver&adapter=shoten-black)
+
+在「镜头试装」里点「M 口」→「装机图」。在上方切换 Z f 和 Z5II，镜头、配环和视角保持不变，两台机身共用取景比例。首次试装默认同色环。可以给单支镜头换环，也可以在装机图中统一预览黑环或银环，点图应用选中的组合。想直接比握柄和拨盘时，点「叠合对比」→「同镜头比机身」→「俯视」。
+
+| 全画幅 M 口手动镜头（均有黑色和银色） | 单镜 | 含环安装长度 | Z5II 总重 | Z f 总重 |
+| --- | ---: | ---: | ---: | ---: |
+| [福伦达 COLOR-SKOPAR 21mm f/3.5 Aspherical Type II VM](https://www.cosina.co.jp/voigtlander/en/vm-mount/color-skopar-vintage-line-21mm-f3-5/) | 220 g | 41.8 mm | 1030 g | 1040 g |
+| [徕卡 SUMMICRON-M 35mm f/2 ASPH.](https://leica-camera.com/sites/default/files/pm-14463-Datenblatt_Summicron-M-2_35mm_e.pdf) | 252 g | 47.5 mm | 1062 g | 1072 g |
+| [徕卡 SUMMILUX-M 50mm f/1.4 ASPH. 近摄版](https://leica-camera.com/en-int/photography/lenses/m/leica-summilux-m-50-f14-asph-black/technical-specification) | 377 g | 约 64.6 mm | 1187 g | 1197 g |
+
+- [SHOTEN LM-NZ M II](https://www.stkb.jp/shopdetail/000000002400/) 有黑色 B 和银色 S，约 110 g。按[法兰距差](https://kipon.nl/guides/flange-distance/)计入 11.8 mm，近摄机构的 9 mm 行程收起。环身直径按外观估算为 68 mm。环和镜头独立建模，卡口匹配仅供外观预览，实物个体的机械配合需另行确认。
+- 按无穷远、无外置遮光罩或内置罩收起的状态展示。安装长度从机身卡口量到镜头前端。50mm 的原厂标称全长为 59.3 mm，根据[原厂图纸第 2 页](https://leica-camera.com/sites/default/files/pm-14169-EN_Datenblatt-Summilux-M-50---Classic.pdf#page=2)估算，法兰面以外约为 52.8 mm。合计重量含电池、存储卡和转接环。
+
+### Nikon Z5II
+
+![Z5II 上的三款 M 口镜头，黑色和银色各三支](docs/leica-m-z5ii.png)
+
+### Nikon Z f
+
+![黑色 Z f 上的三款 M 口镜头，黑色和银色各三支](docs/leica-m-zf.png)
+
 ## 手动精选
 
 [查看黑色 Z f 搭配六支手动镜头](https://suemarsr.github.io/zf-studio/?body=zf&lens=septon-40&lineup=1) · [换成 Z5II](https://suemarsr.github.io/zf-studio/?body=z5ii&lens=septon-40&lineup=1)
 
 ![Nikon Z f 的六种手动镜头搭配](docs/manual-zf.png)
 
-在「镜头试装」里点「手动精选」，再点「装机图」。六组画面共用取景比例和照明，可以从斜视、侧面和俯视对照。点击图中的镜头即可试装。两个镜头页签分别记住本次选中的镜头。
+在「镜头试装」里点「手动精选」，再点「装机图」。六组画面共用取景比例和照明，可以从斜视、侧面和俯视对照。点击图中的镜头即可试装。各个镜头页签分别记住本次选中的镜头。
 
 | 镜头与原厂资料 | 试装 | 安装长度 | 镜头重量 | 搭配 Z f 总重 |
 | --- | --- | ---: | ---: | ---: |
@@ -35,13 +58,13 @@
 
 ## 扩展器材
 
-运行 `npm run demo` 后，打开本机的 `dist/adapter-demo.html`。示例额外提供一支虚拟镜头和两只虚拟转接环，用来体验换环、按同一机身卡口叠合和重量联动。正式版有九支 Z 卡口镜头及一支经 VM-Z 转接的广角镜头。
+运行 `npm run demo` 后，打开本机的 `dist/adapter-demo.html`。示例额外提供一支虚拟镜头和两只虚拟转接环，用来体验换环、按同一机身卡口叠合和重量联动。正式版有九支 Z 卡口镜头、一支经 VM-Z 转接的广角镜头，以及六个可换黑银转接环的 M 口镜头版本。
 
 新增器材只需在 [镜头目录](src/gear/lenses) 或 [转接环目录](src/gear/adapters) 放入对应的 JSON 文件并构建。两类器材各自拥有数据和三维模型。同一支镜头可以搭配不同的环，同一个环也可以给多支镜头使用。参见 [添加镜头与转接环](docs/gear.md)。
 
 ## 试一遍
 
-1. 点击预览左上角的机身名称切换 **Nikon Z f** 和 **Nikon Z5II**。换机身时保留当前镜头、转接环和焦距。
+1. 在试装面板或装机图顶部切换 **Nikon Z f** 和 **Nikon Z5II**。换机身时保留当前镜头、转接环和焦距。
 2. 选择 **24–120mm**，切到侧面，把焦距从 24 mm 拖到 120 mm。镜筒会分两段伸出。点直尺可以看机身宽度、镜头长度和最大直径。换上 **180–600mm**，变焦环会转动，镜筒保持原长。
 3. 选择 **俯视 → 放大拨盘**，点击、水平拖动或滚动 Z f 的 ISO、快门、曝光补偿拨盘，或 Z5II 的拍摄模式拨盘。也可以从「机身拨盘」下方的菜单直接选档。
 4. 打开 **叠合对比**，给 A、B 分别选机身与镜头，拖动黄线。点「同镜头比机身」，B 组会用另一台机身装上 A 组的镜头与转接环。两套组合用同一台虚拟摄影机、同一比例和同一卡口中心。打开「轮廓差异」后，绿色代表只有 A 占据的区域，橙色代表只有 B 占据的区域。
@@ -109,4 +132,4 @@ npm run dev
 
 ## 许可
 
-源代码使用 [MIT 许可证](LICENSE)。打包页面包含 Three.js 的 MIT 许可声明。项目独立制作，与尼康公司无隶属或赞助关系。Nikon、NIKKOR、Voigtländer、TTArtisan 等商标归各自权利人所有，代码许可证不授予相关商标权。
+源代码使用 [MIT 许可证](LICENSE)。打包页面包含 Three.js 的 MIT 许可声明。项目独立制作，与尼康公司无隶属或赞助关系。Nikon、NIKKOR、Voigtländer、TTArtisan、Leica、SHOTEN 等商标归各自权利人所有，代码许可证不授予相关商标权。

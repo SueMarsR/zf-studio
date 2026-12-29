@@ -13,6 +13,8 @@
 
 若要添加另一支 VM 镜头，请先核对[厂商适配表](https://www.cosina.co.jp/wp/wp-content/uploads/2021/10/202604-VM-Z-ENG.svg)，再使用 [VM-Z](../src/gear/adapters/01-vm-z.json) 的镜头侧卡口名称和 ID。参考[银色 28mm](../src/gear/lenses/05-skopar-28.json) 的记录。带 `?body=zf&lens=septon-40&lineup=1` 的地址会直接打开装机图。
 
+添加 M 口镜头时可参考 [35mm 黑色](../src/gear/lenses/12-leica-35-black.json) 和 [35mm 银色](../src/gear/lenses/15-leica-35-silver.json)。两种颜色复用一个工厂，卡口使用 `Leica M`，分别把同色环放在 `adapterIds` 首位。用 `?body=z5ii&lens=leica-35-silver&adapter=shoten-black&lineup=1` 可直接打开装机图。现有 VM-Z 以 `Voigtländer VM` 独立匹配，避免将厂商的兼容范围扩展到所有徕卡镜头。
+
 ## 可运行示例
 
 运行 `npm run demo`，在本机打开 `dist/adapter-demo.html` 试装。示例使用 [50mm 模拟镜头](../examples/lenses/demo-50.json)、[薄环](../examples/adapters/01-thin.json) 和 [厚环](../examples/adapters/02-thick.json)。这些虚构器材只用于验证装配逻辑，不代表真实的法兰距或产品兼容性。
@@ -37,6 +39,7 @@
 | `length` | 镜头从后卡口安装面到前端的收起长度。转接环从机身侧安装面到镜头侧安装面的有效增量 |
 | `diameter`、`weight` | 最大直径和单件重量，均为正数 |
 | `source` | 可选，产品资料的 HTTP 或 HTTPS 地址 |
+| `finish` | 可选，`black` 或 `silver`，用于区分 M 口版本和按颜色换环 |
 | `color` | 可选，通用模型的六位十六进制颜色，如 `#252628` |
 | `model` | 可选，专用模型的导出函数名。省略后使用对应类型的参数化模型 |
 
@@ -51,6 +54,8 @@
 | `shortName`、`weightNote` | 可选，用来区分同规格不同厂牌和说明重量口径 |
 | `manual`、`contacts` | 可选布尔值，分别代表纯手动对焦、带电子触点。设为无触点时机顶屏使用横线示意 |
 | `recommendation`、`brand`、`series` | 手动精选的简短说明、品牌和系列。添加说明时须同时提供品牌、系列并设 `manual: true`。不填说明即归入「我的镜头」 |
+| `shelf` | M 口精选填 `m`，同时提供 `finish` 和手动精选字段。页面按文件名顺序排版，黑色组在前，银色组在后，两组焦距顺序一致 |
+| `overallLength`、`lengthEstimated` | 标称全长包含卡口后部时，将全长另记为 `overallLength`。若安装面至前端的 `length` 根据图纸估算，填 `lengthEstimated: true`，前端会标注约数 |
 | `adapterIds` | 可选，允许使用的转接环 ID 数组。第一项为默认值。非原生镜头省略时按两端卡口匹配。原生镜头不填此字段 |
 
 转接环还要提供 `lensMount` 和 `bodyMount`。前者与镜头的 `mount` 一致，后者在当前版本中为 `Nikon Z`。不匹配的环不会进入可选列表。若非原生镜头找不到任何匹配环，构建会报出其 ID 和所需卡口。

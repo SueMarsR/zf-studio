@@ -28,6 +28,8 @@ function validateParts(parts, kind) {
       );
     if (part.color != null) check(/^#[\da-f]{6}$/i.test(part.color), id, 'color 应为六位十六进制颜色');
     if (part.model != null) check(safeId(part.model), id, 'model 必须是已注册的模型名称');
+    if (part.finish != null)
+      check(['black', 'silver'].includes(part.finish), id, 'finish 应为 black 或 silver');
     if (part.foot != null) {
       const { bottom, start, end, width } = part.foot;
       check(
@@ -47,7 +49,19 @@ function validateParts(parts, kind) {
 function validateLens(lens) {
   const { id, stops, aperture, extension = 0 } = lens;
   for (const key of ['mount', 'type', 'f']) check(plain(lens[key]), id, key + ' 缺失或无效');
-  for (const key of ['manual', 'contacts'])
+  if (lens.shelf != null)
+    check(
+      lens.shelf === 'm' && lens.mount === 'Leica M' && lens.recommendation && lens.finish,
+      id,
+      'M 口精选需指定 Leica M、推荐语和镜身颜色'
+    );
+  if (lens.overallLength != null)
+    check(
+      positive(lens.overallLength) && lens.overallLength >= lens.length,
+      id,
+      '全长不能小于安装面到前端的长度'
+    );
+  for (const key of ['manual', 'contacts', 'lengthEstimated'])
     if (lens[key] != null) check(typeof lens[key] === 'boolean', id, key + ' 应为布尔值');
   if (lens.recommendation != null)
     check(

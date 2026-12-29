@@ -4,7 +4,8 @@ import { createZ5II } from './bodies/z5ii.js';
 import { createMount } from './gear/mount.js';
 import { apertureAt } from './gear/registry.js';
 import { vertexShader, fragmentShader } from './finish.js';
-import { catalog, kitAt, lenses, kitIndex, focalAt, state as s, dials } from './catalog.js';
+import { catalog, kitAt, kitOnBody, lenses, kitIndex, focalAt, state as s, dials } from './catalog.js';
+import { bodies } from './gear/bodies.js';
 
 const rad = T.MathUtils.degToRad;
 const unit = (yaw, pitch) => new T.Vector3().setFromSphericalCoords(1, rad(90 - pitch), rad(yaw));
@@ -269,7 +270,7 @@ export function makeStudio(canvas) {
     camera.projectionMatrix.elements[9] = middle.y * camera.zoom + 2 * s.y + (mobile ? -0.04 : 0);
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     uniforms.unproject.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
-    const floor = Math.min(...subjects.map(({ kit }) => kit.bottom));
+    const floor = sheet ? kitAt().bottom : Math.min(...subjects.map(({ kit }) => kit.bottom));
     set('tableY', floor);
     set('scaleImage', s.zoom);
     const center = point(0, floor, aim.z).project(camera);
@@ -493,9 +494,12 @@ export function makeStudio(canvas) {
       });
       width = 800;
       height = 520;
-      const subjects = indices.map((index) => {
+      // A body switch must not change the apparent size of a shared lens.
+      // Frame the combined silhouette, with the displayed body's own floor.
+      const subjects = indices.flatMap((index) => {
         const kit = kitAt('a', index);
-        return { kit, length: mount.show(kit, focalAt(index)) };
+        const length = mount.show(kit, focalAt(index));
+        return Object.keys(bodies).map((id) => ({ kit: kitOnBody(id, index), length }));
       });
       for (const index of indices) {
         s.a = index;

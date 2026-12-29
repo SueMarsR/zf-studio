@@ -3,16 +3,24 @@ import {
   state as s,
   catalog,
   kitAt,
-  manualPicks,
+  shelfFor,
+  shelves,
   lineupOnOpen,
   lenses,
   kitIndex,
   chosenKit,
-  lensName,
   views,
   dials,
 } from './catalog.js';
-import { lineupCards, bodyOptions, fitPanel, comparePanel, studioPanel } from './controls.js';
+import {
+  installedName,
+  lineupCards,
+  bodySwitch,
+  bodyOptions,
+  fitPanel,
+  comparePanel,
+  studioPanel,
+} from './controls.js';
 import { icon } from './icons.js';
 import { bodies } from './gear/bodies.js';
 
@@ -74,12 +82,10 @@ function refresh() {
   stage.classList.toggle('light', s.scene === 2);
   stage.classList.toggle('warm', s.scene === 3);
   const { body, lens, adapter } = kitAt();
-  s.shelf[lens.recommendation ? 'manual' : 'own'] = lens;
+  s.shelf[shelfFor(lens)] = lens;
   $('#bodyPicker').value = body.id;
   $('.cameraName h1').innerHTML = body.id === 'zf' ? 'Nikon Z<span class="italic">f</span>' : body.name;
-  $('#installed').textContent = lens.recommendation
-    ? lens.name.replace(' Aspherical', '') + (adapter ? ' + ' + adapter.id.toUpperCase() : '')
-    : lensName(s.a);
+  $('#installed').textContent = installedName(s.a);
   $('.intro').hidden = compare;
   $('.compareHeader').hidden = divider.hidden = !compare;
   for (const id of ['a', 'b']) {
@@ -132,8 +138,9 @@ function dimensions() {
   const kit = kitAt(),
     { left, width, shoulder } = kit.body,
     len = studio.lengths[s.a];
+  const approx = len !== kit.length || kit.lens.lengthEstimated;
   const reach = $('[data-reach]');
-  if (reach) reach.textContent = (len !== kit.length ? '≈ ' : '') + Number(len.toFixed(2)) + ' mm';
+  if (reach) reach.textContent = (approx ? '≈ ' : '') + Number(len.toFixed(2)) + ' mm';
   const svg = $('#dimensions');
   if (!s.measure || s.mode !== 'fit') {
     svg.replaceChildren();
@@ -156,11 +163,7 @@ function dimensions() {
   }
   svg.innerHTML =
     line([left, shoulder + 12, -26], [left + width, shoulder + 12, -26], width + ' mm') +
-    line(
-      [0, guide, 0],
-      [0, guide, len],
-      (len !== kit.length ? '≈ ' : '') + Number(len.toFixed(2)) + ' mm'
-    ) +
+    line([0, guide, 0], [0, guide, len], (approx ? '≈ ' : '') + Number(len.toFixed(2)) + ' mm') +
     line([-r, 0, len + 3], [r, 0, len + 3], 'Ø' + kit.lens.diameter + ' mm');
 }
 // Only draw in response to changes. During a gesture lower the pixel count,
@@ -363,14 +366,36 @@ function fullscreen() {
 }
 function showLineup(view = 0) {
   stop();
-  $('#lineupTitle').textContent = kitAt().body.name + '  ·  手动镜头装机图';
-  const chosen = manualPicks.map((lens) => (lens.id === kitAt().lens.id ? s.a : chosenKit(lens)));
+  const box = $('#lineupBox');
+  const key = shelfFor(kitAt().lens);
+  const picks = shelves[key];
+  const isM = key === 'm';
+  const ringPicker = $('#lineupRing');
+  if (!box.open) {
+    $('#lineupBodies').innerHTML = bodySwitch();
+    ringPicker.value = '';
+    $('#lineupTitle').textContent = isM ? 'M 口装机图' : '手动镜头装机图';
+    $('#lineupList').classList.toggle('mPicks', isM);
+    $('#lineupList').style.setProperty('--pairs', Math.ceil(picks.length / 2));
+    $('#ringChoice').hidden = !isM;
+    $('#lineupRingName').textContent =
+      isM && kitAt().adapter?.series ? kitAt().adapter.series + ' · ' : '';
+  }
+  all('#lineupBodies [data-camera]').forEach((b) => pressed(b, b.dataset.camera === s.body.a));
+  // A gallery override only affects the fitted kit after choosing a picture.
+  const chosen = picks.map((lens) => {
+    const i = lens.id === kitAt().lens.id ? s.a : chosenKit(lens);
+    if (!isM || !ringPicker.value) return i;
+    const finish = ringPicker.value === 'match' ? lens.finish : ringPicker.value;
+    const match = catalog.findIndex((k) => k.lens.id === lens.id && k.adapter?.finish === finish);
+    return match < 0 ? i : match;
+  });
   const [, yaw, pitch] = views[view];
   all('[data-angle]').forEach((button) => pressed(button, +button.dataset.angle === view));
   $('#lineupList').innerHTML = lineupCards(
     studio.lineup(chosen, view === 0 ? -39 : yaw, view === 0 ? 17 : pitch)
   );
-  if (!$('#lineupBox').open) $('#lineupBox').showModal();
+  if (!box.open) box.showModal();
 }
 function capture() {
   stop();
@@ -396,6 +421,13 @@ function buttons() {
     if (!button) return;
     const d = button.dataset;
     if (d.mode) return setMode(d.mode);
+    if (d.camera) {
+      if (s.body.a === d.camera) return;
+      switchBody(d.camera);
+      if ($('#lineupBox').open) showLineup(+$('#lineupViews .active').dataset.angle);
+      else $('#panel [data-camera="' + d.camera + '"]').focus({ preventScroll: true });
+      return;
+    }
     if (d.shelf) {
       const lens = s.shelf[d.shelf];
       if (lens.id !== kitAt().lens.id) install(chosenKit(lens));
@@ -499,6 +531,7 @@ function buttons() {
     if (e.target.type === 'range') setSlider(e.target.id, e.target.valueAsNumber);
   });
   $('#bodyPicker').addEventListener('change', (e) => switchBody(e.target.value));
+  $('#lineupRing').addEventListener('change', () => showLineup(+$('#lineupViews .active').dataset.angle));
   panel.addEventListener('change', (e) => {
     const { dial: name, select: id, body } = e.target.dataset;
     if (body) return switchBody(e.target.value, body);

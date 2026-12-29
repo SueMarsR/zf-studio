@@ -84,7 +84,15 @@
       </div>
       <dl>
         <dt>切换机身</dt>
-        <dd>点左上角的机身名称，在 Nikon Z f 和 Z5II 之间切换。当前镜头、焦距和转接环会保留。</dd>
+        <dd>
+          在试装面板或装机图顶部点 Nikon Z f 或 Nikon
+          Z5II。当前镜头、焦距和转接环会保留。也可以点预览左上角的机身名称。
+        </dd>
+        <dt>M 口试装</dt>
+        <dd>
+          点「M
+          口」试装黑色和银色镜头。「装机图」可以统一换成黑环、银环或跟镜身同色的转接环。点图应用这套搭配。近摄环按收起状态显示。
+        </dd>
         <dt>手动精选</dt>
         <dd>
           点「手动精选」试装推荐镜头，再点「装机图」同角度对照。点击「原厂资料」可查看厂商提供的规格和样张。无电子触点的镜头用横线代替机顶光圈读数。
@@ -117,7 +125,16 @@
     </dialog>
     <dialog id="lineupBox" aria-labelledby="lineupTitle">
       <div class="dialogTop">
-        <h2 id="lineupTitle"></h2>
+        <h2 id="lineupTitle" tabindex="-1" autofocus></h2>
+        <div id="lineupBodies"></div>
+        <label id="ringChoice" hidden>
+          <select id="lineupRing" aria-label="装机图转接环">
+            <option value="">当前配环</option>
+            <option value="match">同色环</option>
+            <option value="black">统一黑环</option>
+            <option value="silver">统一银环</option>
+          </select>
+        </label>
         <div id="lineupViews" aria-label="装机图角度">
           <button data-angle="0">斜视</button>
           <button data-angle="2">侧面</button>
@@ -127,7 +144,8 @@
       </div>
       <div id="lineupList"></div>
       <p class="notes">
-        点击图片试装。镜头按相同比例显示，长度从机身卡口起算，总重含电池、存储卡和所选转接环。尺寸与重量均为约值。
+        <span id="lineupRingName"></span
+        >点图试装。两台机身按相同比例显示，长度从机身卡口起算，总重含电池、存储卡和所选转接环。尺寸与重量均为约值。
       </p>
     </dialog>
     <dialog id="photoBox">

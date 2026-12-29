@@ -1597,14 +1597,15 @@ dialog .notes {
 .shelves {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
 }
 .groupTitle .shelves button {
   padding: 0;
   margin: 0;
   line-height: 1.4;
   font-weight: 600;
-  font-size: 16px;
+  font-size: 15px;
+  white-space: nowrap;
   color: var(--muted);
 }
 .shelves button[aria-pressed='true'] {
@@ -1612,6 +1613,7 @@ dialog .notes {
 }
 .groupTitle button#lineup {
   gap: 6px;
+  white-space: nowrap;
   font-size: 13px;
 }
 .lensList.picks {
@@ -1774,7 +1776,6 @@ dialog .notes {
 }
 #lineupViews {
   margin-left: auto;
-  margin-right: 22px;
   display: flex;
   background: #25282f;
   border-radius: 9px;
@@ -1818,20 +1819,166 @@ dialog .notes {
   }
 }
 @media (max-width: 560px) {
-  #lineupBox .dialogTop {
-    flex-wrap: wrap;
-  }
-  #lineupViews {
-    order: 1;
-    width: 100%;
-    margin: 6px 0 0;
-  }
-  #lineupViews button {
-    flex: 1;
-    padding: 4px 8px;
-  }
   #lineupBox .notes {
     font-size: 11px;
     line-height: 1.5;
+  }
+}
+
+/* Keep both available cameras in sight, including inside a contact sheet. */
+.bodyRow,
+.bodySwitch {
+  display: flex;
+  align-items: center;
+}
+.bodyRow {
+  gap: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--stroke);
+  padding-bottom: 16px;
+}
+.bodyRow h2 {
+  font-size: 15px;
+}
+.bodySwitch {
+  padding: 3px;
+  background: #25282f;
+  border-radius: 9px;
+  gap: 3px;
+}
+.bodyRow .bodySwitch {
+  flex: 1;
+}
+.bodySwitch button {
+  white-space: nowrap;
+  border-radius: 6px;
+  height: 32px;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  flex: 1;
+  padding: 0 14px;
+  color: #bfc6d0;
+  font-size: 13px;
+  font-weight: 550;
+}
+.bodySwitch button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #16171a;
+}
+
+#lineupBox .dialogTop {
+  gap: 16px;
+}
+#ringChoice select {
+  background: #25282f;
+  color: #e3e6ec;
+  border: 1px solid #383b41;
+  font: inherit;
+  font-size: 13px;
+  height: 38px;
+  border-radius: 8px;
+  padding: 0 8px;
+  cursor: pointer;
+}
+
+#lineupBox .dialogTop [data-close] {
+  flex: none;
+}
+@media (min-width: 901px) {
+  .lensList.mPicks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--pairs), auto);
+    grid-auto-flow: column;
+  }
+}
+@media (max-width: 900px) {
+  .bodyRow {
+    padding-bottom: 12px;
+    margin-bottom: 10px;
+  }
+  #lineupBox .dialogTop {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #lineupList.mPicks {
+    grid-template-rows: repeat(var(--pairs), auto);
+    grid-auto-flow: column;
+  }
+  .bodySwitch button {
+    padding: 0 10px;
+  }
+  #lineupViews button {
+    padding: 4px 7px;
+    min-width: 44px;
+  }
+  #lineupBox {
+    width: min(96vw, 740px);
+  }
+  #lineupBox .dialogTop h2 {
+    font-size: 15px;
+  }
+  #ringChoice select {
+    padding: 0 4px;
+  }
+}
+@media (max-width: 704px) {
+  #lineupBox .dialogTop [data-close] {
+    margin-left: auto;
+  }
+  #lineupViews {
+    order: 2;
+    grid-column: 2/-1;
+    margin: 0;
+  }
+  #lineupViews button {
+    flex: 1;
+  }
+  #lineupBodies {
+    order: 1;
+  }
+  #lineupBox .dialogTop {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+  }
+
+  #lineupBodies .bodySwitch button {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  #lineupBox .dialogTop [data-close] {
+    grid-column: 3;
+  }
+  #ringChoice select {
+    height: 32px;
+  }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  #lineupList.mPicks {
+    grid-auto-flow: row;
+    grid-template-rows: auto;
+  }
+  #lineupList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 375px) {
+  #lineupBodies .bodySwitch button {
+    font-size: 11px;
+    padding: 0 3px;
+  }
+  #lineupViews button {
+    min-width: 36px;
+    font-size: 12px;
+    padding: 0 4px;
+  }
+  .shelves {
+    gap: 10px;
+  }
+  .groupTitle .shelves button {
+    font-size: 14px;
+  }
+  .picks.mPicks .lens .desc {
+    font-size: 8px;
   }
 }
