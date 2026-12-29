@@ -1,0 +1,17 @@
+{
+  "id": "24-120",
+  "name": "NIKKOR Z 24–120mm f/4 S",
+  "mount": "Nikon Z",
+  "type": "标准变焦",
+  "stops": [24, 28, 35, 50, 70, 85, 120],
+  "f": "f/4 S",
+  "aperture": 4,
+  "weight": 630,
+  "diameter": 84,
+  "length": 118,
+  "filter": 77,
+  "focus": "0.35",
+  "extension": 55,
+  "model": "create24_120",
+  "source": "https://imaging.nikon.com/imaging/lineup/lens/z-mount/z_24-120mmf4s/"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "35",
+  "name": "NIKKOR Z 35mm f/1.2 S",
+  "mount": "Nikon Z",
+  "type": "广角定焦",
+  "stops": [35],
+  "f": "f/1.2 S",
+  "aperture": 1.2,
+  "weight": 1060,
+  "diameter": 90,
+  "length": 150,
+  "filter": 82,
+  "focus": "0.30",
+  "model": "create35",
+  "source": "https://imaging.nikon.com/imaging/lineup/lens/z-mount/z_35mmf12s/"
+}

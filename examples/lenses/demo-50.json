@@ -1,0 +1,14 @@
+{
+  "id": "demo-50",
+  "name": "演示镜头 50mm f/2",
+  "mount": "Demo M",
+  "type": "模拟定焦",
+  "stops": [50],
+  "f": "f/2",
+  "aperture": 2,
+  "diameter": 60,
+  "length": 55,
+  "weight": 250,
+  "filter": 49,
+  "focus": "0.7"
+}

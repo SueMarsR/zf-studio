@@ -1,0 +1,123 @@
+import { chromium } from 'playwright-core';
+import { readGear } from '../scripts/build-page.mjs';
+const { lenses } = await readGear();
+import assert from 'node:assert/strict';
+import { test, before, after } from 'node:test';
+
+const pageURL = new URL('../dist/index.html', import.meta.url).href;
+let browser;
+before(async () => {
+  const path = process.env.CHROME_PATH;
+  browser = await chromium.launch({
+    ...(path ? { executablePath: path } : { channel: 'chrome' }),
+    headless: true,
+    args: ['--enable-webgl'],
+  });
+});
+after(async () => {
+  await browser?.close();
+});
+
+async function openPage(t, width, height, mobile = false) {
+  const page = await browser.newPage({
+    viewport: { width, height },
+    isMobile: mobile,
+    hasTouch: mobile,
+    deviceScaleFactor: 1,
+    reducedMotion: 'reduce',
+    offline: true,
+  });
+  const issues = [];
+  page.on('pageerror', (err) => issues.push(String(err)));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') issues.push(msg.text());
+  });
+  page.on('request', (req) => {
+    if (/^https?:/.test(req.url())) issues.push(req.url());
+  });
+  t.after(async () => {
+    await page.close();
+    assert.deepEqual(issues, []);
+  });
+  await page.goto(pageURL);
+  await page.locator('#loading').waitFor({ state: 'hidden', timeout: 45000 });
+  assert.equal(await page.locator('.lens').count(), lenses.length);
+  assert.equal(await page.evaluate(() => document.body.scrollWidth <= window.innerWidth), true);
+  assert.equal(
+    await page.evaluate(() => document.querySelector('#render').toDataURL().length > 30000),
+    true
+  );
+  return page;
+}
+const settle = (page) =>
+  page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+  );
+async function click(page, selector) {
+  await page.locator(selector).click();
+  await settle(page);
+}
+test('Offline desktop – lenses, measurements, top dials, compare', async (t) => {
+  const page = await openPage(t, 1280, 800);
+  await click(page, '[data-lens-id="24-120"]');
+  await click(page, '#measure');
+  await click(page, '[data-stop="120"]');
+  assert.equal(await page.textContent('#focalValue'), '120 mm');
+  assert.match(await page.textContent('#dimensions'), /173 mm/);
+  await click(page, '#measure');
+  await click(page, '#toDials');
+  const box = await page.locator('#render').boundingBox();
+  await page.mouse.click(box.x + box.width * 0.63, box.y + box.height * 0.57);
+  assert.equal(await page.inputValue('[data-dial="shutterDial"]'), '5');
+  assert.match(await page.textContent('#toast'), /1\/250/);
+  await click(page, '#reset');
+  await click(page, '[data-lens-id="35"]');
+  assert.equal(await page.locator('#focal').count(), 0);
+  await click(page, '[data-lens-id="180-600"]');
+  await click(page, '[data-stop="600"]');
+  assert.equal(await page.textContent('#focalValue'), '600 mm');
+  await click(page, '[data-mode="compare"]');
+  const knob = await page.locator('#divider button').boundingBox();
+  await page.mouse.move(knob.x + 20, knob.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.width * 0.74, knob.y + 20);
+  await page.mouse.up();
+  assert.ok(
+    Math.abs((await page.locator('#divider').evaluate((el) => parseFloat(el.style.left))) - 74) < 1
+  );
+  await click(page, '#outline');
+  assert.equal(await page.getAttribute('#outline', 'aria-pressed'), 'true');
+  await click(page, '#swap');
+  assert.equal(
+    await page.inputValue('[data-select=b]'),
+    String(lenses.findIndex((l) => l.id === '180-600'))
+  );
+});
+test('Offline touch layout – studio, highlights, real PNG download', async (t) => {
+  const page = await openPage(t, 390, 844, true);
+  await click(page, '[data-lens-id="24-120"]');
+  const canvas = page.locator('#render');
+  const box = await canvas.boundingBox();
+  await page.locator('[data-mode=studio]').tap();
+  await page.locator('[data-scene="1"]').tap();
+  await page.locator('#pick').tap();
+  await page.touchscreen.tap(box.x + box.width * 0.5, box.y + box.height * 0.5);
+  await settle(page);
+  assert.equal(await page.getAttribute('#pick', 'aria-pressed'), 'false');
+  assert.notEqual(await page.inputValue('#azimuth'), '-45');
+  await page.locator('#capture').tap();
+  await page.locator('#photo').evaluate((img) => img.decode());
+  const [w, h] = await page.locator('#photo').evaluate((el) => [el.naturalWidth, el.naturalHeight]);
+  assert.equal(Math.max(w, h), 2048);
+  assert.ok(Math.abs(w / h - box.width / box.height) < 0.002);
+  const pending = page.waitForEvent('download');
+  await page.locator('#save').tap();
+  const saved = await pending;
+  assert.equal(await saved.failure(), null);
+  assert.match(saved.suggestedFilename(), /\.png$/);
+  const bytes = [];
+  for await (const chunk of await saved.createReadStream()) bytes.push(chunk);
+  const png = Buffer.concat(bytes);
+  assert.equal(png.subarray(1, 4).toString(), 'PNG');
+  assert.ok(png.length > 80000);
+});

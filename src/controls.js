@@ -1,0 +1,173 @@
+import { catalog, lenses, lensIndex, chosenKit, focalAt, scenes, dials, state as s } from './catalog.js';
+import { icon } from './icons.js';
+import { bodySpec } from './gear/registry.js';
+
+const html = (text) =>
+  String(text)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+const count = (n) => String(n).padStart(2, '0');
+const filter = (l) => (l.filter ? 'Ø' + l.filter + ' mm' : '—');
+const focus = (l) => (l.focus ? html(l.focus) + ' m' : '—');
+const grams = (weight) => Number(weight.toFixed(2)) + ' g';
+const mm = (length) => Number(length.toFixed(2)) + ' mm';
+const title = (label, action = '') => `<div class="groupTitle"><h2>${label}</h2>${action}</div>`;
+const tick = `<span class="tick">${icon('check')}</span>`;
+const row = (label, value) => `<div class="row"><span>${label}</span><strong>${value}</strong></div>`;
+
+const options = (items, n) =>
+  items
+    .map((item, i) => `<option value="${i}" ${i === n ? 'selected' : ''}>${html(item)}</option>`)
+    .join('');
+function lensSelect(id, i) {
+  const items = lenses.map((l) =>
+    lenses.some((other) => other.id !== l.id && other.label === l.label) ? l.name : l.label
+  );
+  return `<select aria-label="${id === 'lens' ? '选择镜头' : id.toUpperCase() + ' 组镜头'}" class="selectLens" data-select="${id}">${options(items, lensIndex(i))}</select>`;
+}
+function adapterSelect(slot) {
+  const kit = catalog[s[slot]];
+  if (!kit.adapter) return '';
+  const choices = catalog.filter((item) => item.lens.id === kit.lens.id).map((item) => item.adapter);
+  const title = html(kit.lens.mount) + ' → ' + bodySpec.mount;
+  return `<div class="adapter">
+    <div class="row"><span>转接环</span><small>${title}</small></div>
+    <select aria-label="${slot.toUpperCase()} 组转接环" class="selectLens" data-adapter="${slot}" ${choices.length === 1 ? 'disabled' : ''}>
+      ${choices.map((a) => `<option value="${a.id}" ${a.id === kit.adapter.id ? 'selected' : ''}>${html(a.name)}</option>`).join('')}
+    </select>
+    <div class="row"><span>增加 ${mm(kit.offset)}</span><span>+ ${grams(kit.adapter.weight)}</span></div>
+  </div>`;
+}
+export function slider(key, label, val, min, max, step, unit) {
+  const pct = ((val - min) / (max - min)) * 100;
+  return `<div class="sliderBlock">
+    <div class="sliderLabel"><label for="${key}">${label}</label><output id="${key}Value">${val}${unit}</output></div>
+    <input id="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${val}" data-unit="${unit}" style="--pct:${pct}%">
+  </div>`;
+}
+
+function focal(i) {
+  const { stops } = catalog[i].lens;
+  const min = stops[0],
+    max = stops[stops.length - 1];
+  if (min === max) return '<div class="fixed">' + row('定焦镜头', mm(min)) + '</div>';
+  const ticks = [min];
+  for (const t of stops.slice(1, -1)) {
+    const gap = (max - min) * 0.11;
+    if (t - ticks[ticks.length - 1] >= gap && max - t >= gap) ticks.push(t);
+  }
+  ticks.push(max);
+  return (
+    slider('focal', '焦距', focalAt(i), min, max, stops.every(Number.isInteger) ? 1 : 0.1, ' mm') +
+    '<div class="ticks">' +
+    ticks
+      .map(
+        (t) =>
+          `<button style="left:${(100 * (t - min)) / (max - min)}%" data-stop="${t}" class="${focalAt(i) === t ? 'active' : ''}">${t}</button>`
+      )
+      .join('') +
+    '</div>'
+  );
+}
+
+export function fitPanel(images) {
+  const kit = catalog[s.a],
+    current = kit.lens;
+  const cards = lenses
+    .map((l, i) => {
+      const active = l.id === current.id;
+      const describe = l.shortName || l.f + (l.mount === bodySpec.mount ? '' : ' · ' + l.mount);
+      return `<button class="lens ${active ? 'active' : ''}" data-lens="${active ? s.a : chosenKit(l)}" data-lens-id="${l.id}" aria-pressed="${active}" aria-label="${html(l.name)}" title="${html(l.name)}">
+      <img src="${images[i]}" draggable="false" alt="">
+      <span class="lensName"><span class="focal">${l.range}<span class="mm">mm</span></span><span class="desc">${html(describe)}</span></span>
+      ${active ? tick : ''}
+    </button>`;
+    })
+    .join('');
+  const controls = ['isoDial', 'shutterDial', 'evDial']
+    .map((key) => {
+      const d = dials[key];
+      return `<label class="dial">${d.label}<select data-dial="${key}" aria-label="${d.name}">${options(d.values, d.index)}</select></label>`;
+    })
+    .join('');
+  return `<section class="group">
+    ${title('我的镜头', `<span class="counter"><b>${count(lensIndex(s.a) + 1)}</b> / ${count(lenses.length)}</span>`)}
+    <div class="lensList${lenses.length > 3 ? ' extended' : ''}">${cards}</div>
+    ${adapterSelect('a')}
+    ${focal(s.a)}
+  </section>
+  <section class="group">
+    ${title('器材参数')}
+    ${row('镜头类型', html(current.type))}
+    ${row('镜头尺寸' + (current.extension ? ' <small>收起时</small>' : ''), 'Ø' + current.diameter + ' × ' + mm(current.length))}
+    ${kit.adapter ? row('安装长度 <small>含转接环</small>', '<span data-reach>' + mm(kit.length) + '</span>') : ''}
+    ${row('滤镜口径', filter(current))}
+    ${row('最近对焦距离', focus(current))}
+    ${row('镜头重量' + (current.weightNote ? ' <small>' + html(current.weightNote) + '</small>' : ''), grams(current.weight))}
+    ${row('组合重量 <small>含电池和存储卡</small>', grams(kit.weight))}
+  </section>
+  <section class="group">
+    ${title('机身拨盘', `<button class="text" id="toDials">俯视操作 ${icon('arrow')}</button>`)}
+    <div class="dials">${controls}</div>
+  </section>`;
+}
+
+export function comparePanel(images) {
+  const pair = (id) =>
+    `<div class="pair"><span class="badge ${id}">${id.toUpperCase()}</span><img src="${images[lensIndex(s[id])]}" alt="">${lensSelect(id, s[id])}</div>${adapterSelect(id)}`;
+  const table = (label, fn) =>
+    `<div class="row tableRow"><span>${label}</span><strong>${fn(catalog[s.a])}</strong><strong>${fn(catalog[s.b])}</strong></div>`;
+  const selected = [catalog[s.a], catalog[s.b]];
+  const rings = selected.some((kit) => kit.adapter);
+  const notes = [
+    ...new Set(
+      selected.filter((k) => k.lens.weightNote).map((k) => k.lens.range + 'mm ' + html(k.lens.weightNote))
+    ),
+  ];
+  return `<section class="group">
+    ${title('对比镜头', `<button id="swap" title="交换镜头" aria-label="交换镜头">${icon('arrows')}</button>`)}
+    ${pair('a')}${pair('b')}
+    <button class="switch ${s.outline ? 'on' : ''}" aria-pressed="${s.outline}" id="outline">轮廓差异<i></i></button>
+    <p class="notes">${s.outline ? '绿色和橙色分别标记 A 和 B 独有的轮廓区域。' : '两套组合按机身卡口对齐，拖动分界线对比。'}</p>
+    </section>
+    <section class="group">
+      ${title('规格对比')}
+      ${table('镜头', (k) => k.lens.range + ' mm')}
+      ${table('最大光圈', (k) => html(k.lens.f.split(' ')[0]))}
+      ${table('镜身长度', (k) => mm(k.lens.length))}
+      ${rings ? table('转接环长度', (k) => (k.adapter ? mm(k.offset) : '直装')) + table('安装长度', (k) => mm(k.length)) : ''}
+      ${table('最大直径', (k) => mm(k.lens.diameter))}
+      ${table('滤镜口径', (k) => filter(k.lens))}
+      ${table('最近对焦', (k) => focus(k.lens))}
+      ${table('镜头重量', (k) => grams(k.lens.weight))}
+      ${rings ? table('转接环重量', (k) => (k.adapter ? grams(k.adapter.weight) : '—')) : ''}
+      ${table('组合重量', (k) => grams(k.weight))}
+      <p class="notes">标称尺寸按镜头收起时计算。组合重量含电池、存储卡${rings ? '和所选转接环' : ''}。${notes.join('，')}${notes.length ? '。' : ''}</p>
+    </section>`;
+}
+export function studioPanel(pictures) {
+  return `<section class="group">
+    ${title('影棚布景')}
+    <div class="sceneList">${scenes
+      .map(
+        (name, n) => `
+      <button data-scene="${n}" class="sceneButton ${n === s.scene ? 'active' : ''}" aria-pressed="${n === s.scene}">
+        <img class="sceneImage" src="${pictures[n]}" alt="">${name}${n === s.scene ? tick : ''}
+      </button>`
+      )
+      .join('')}
+    </div>
+    </section>
+    <section class="group">
+      ${title('灯光', `<button id="resetLight" title="重置灯光" aria-label="重置灯光">${icon('reset')}</button>`)}
+      ${slider('azimuth', '主光方向', s.azimuth, -180, 180, 1, '°')}
+      ${slider('altitude', '主光高度', s.altitude, -90, 90, 1, '°')}
+      ${slider('power', '主光强度', s.power, 0, 200, 1, '%')}
+      ${slider('exposure', '曝光', s.exposure, -2, 2, 0.1, ' EV')}
+      ${slider('reflect', '地面反射', s.reflect, 0, 150, 1, '%')}
+      <button id="pick" class="pickLight ${s.lightsPick ? 'on' : ''}" aria-pressed="${s.lightsPick}">${icon('target')}${s.lightsPick ? '点选机身或镜筒' : '找高光'}</button>
+    </section>
+    <section class="group">${title('镜头')}${lensSelect('lens', s.a)}${adapterSelect('a')}${focal(s.a)}</section>`;
+}

@@ -1,0 +1,24 @@
+{
+  "name": "zf-studio",
+  "version": "1.1.0",
+  "private": true,
+  "description": "An interactive, local-first Nikon Z f lens and lighting studio",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --serve",
+    "start": "npm run dev",
+    "test": "npm run build && node --test test/*.mjs",
+    "format": "prettier --write build.mjs scripts src test",
+    "demo": "node scripts/demo.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.57.0",
+    "prettier": "3.6.2"
+  }
+}

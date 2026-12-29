@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Box3 } from 'three';
+import { readGear, buildPage } from '../scripts/build-page.mjs';
+import { createInventory, apertureAt, makeKit } from '../src/gear/registry.js';
+import { createMount } from '../src/gear/mount.js';
+
+const {
+  lenses: [lens],
+  adapters,
+} = await readGear('examples');
+const [thin, thick] = adapters;
+const native = { ...lens, id: 'native', mount: 'Nikon Z' };
+const foreign = { ...thin, id: 'foreign', bodyMount: 'Other' };
+
+test('One record per lens, direct mount and compatible adapters only', () => {
+  const { kits } = createInventory({ lenses: [lens, native], adapters: [foreign, thin, thick] });
+  assert.deepEqual(
+    kits.map((k) => [k.offset, k.length, k.weight]),
+    [
+      [12, 67, 1010],
+      [20, 75, 1045],
+      [0, 55, 960],
+    ]
+  );
+  assert.equal(kits[2].adapter, null);
+  assert.throws(() => makeKit(native, thin), /不匹配/);
+  assert.throws(() => makeKit(lens, null), /不匹配/);
+  assert.throws(() => makeKit(lens, foreign), /不匹配/);
+  assert.throws(() => createInventory({ lenses: [lens], adapters: [foreign] }), /需要/);
+  const onlyThick = createInventory({ lenses: [{ ...lens, adapterIds: [thick.id] }], adapters });
+  assert.deepEqual(
+    onlyThick.kits.map((k) => k.adapter.id),
+    [thick.id]
+  );
+});
+
+test('Reject malformed specs and references before publishing an offline file', async () => {
+  for (const bad of [
+    { stops: [55, 30] },
+    { diameter: -1 },
+    { length: 0 },
+    { adapterIds: ['missing'] },
+    { extension: 40 },
+    { aperture: [[30, 2]] },
+    { source: 'bad link' },
+  ]) {
+    assert.throws(() => createInventory({ lenses: [{ ...lens, ...bad }], adapters }), /demo-50/);
+  }
+  assert.throws(() => createInventory({ lenses: [native, native] }), /重复/);
+  assert.throws(() => createInventory({ lenses: [native], adapters: [thin, thin] }), /重复/);
+  await assert.rejects(buildPage({ lenses: [{ ...native, model: 'missingFactory' }] }), /未注册/);
+});
+
+test('Mount position, physical span, zoom travel and reusing the same ring are independent', () => {
+  const zoom = {
+    ...lens,
+    id: 'zoom',
+    stops: [30, 50, 80],
+    aperture: [
+      [30, 2],
+      [50, 2.8],
+      [80, 4],
+    ],
+    extension: 26,
+  };
+  const { kits } = createInventory({ lenses: [lens, zoom, native], adapters });
+  const mount = createMount();
+  assert.equal(mount.show(kits[0], 50), 67);
+  const [glass, ring] = mount.visibleParts();
+  assert.equal(glass.position.z, 12);
+  assert.equal(new Box3().setFromObject(ring).max.z, 12);
+  assert.equal(mount.show(kits[1], 50), 75);
+  assert.equal(mount.visibleParts()[0], glass);
+  assert.equal(ring.visible, false);
+  assert.equal(mount.show(kits[2], 80), 93);
+  assert.equal(mount.visibleParts()[1], ring);
+  assert.equal(new Box3().setFromObject(mount.visibleParts()[0]).max.z, 93);
+  assert.equal(mount.show(kits[3], 30), 75);
+  assert.equal(mount.show(kits[4], 50), 55);
+  assert.equal(mount.visibleParts().length, 1);
+  assert.equal(mount.visibleParts()[0].position.z, 0);
+  assert.deepEqual(
+    [30, 49, 50, 80].map((mm) => apertureAt(zoom, mm)),
+    [2, 2, 2.8, 4]
+  );
+  assert.equal(apertureAt(native, 50), 2);
+});

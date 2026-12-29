@@ -1,0 +1,2 @@
+// Export additional named adapter factories here for custom hardware.
+export { createGenericAdapter } from './models/generic-adapter.js';

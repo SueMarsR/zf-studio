@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101115" />
+    <title>Zf Studio · 尼康镜头试装台</title>
+    <link rel="icon" href="data:," />
+    <style>
+      /* styles */
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span data-icon="aperture"></span><span>Z<span class="italic">f</span> Studio</span>
+      </div>
+      <nav aria-label="工作区">
+        <button data-mode="fit" class="active"><span data-icon="box"></span>镜头试装</button>
+        <button data-mode="compare"><span data-icon="compare"></span>叠合对比</button>
+        <button data-mode="studio"><span data-icon="sun"></span>创意影棚</button>
+      </nav>
+      <div class="actions">
+        <button class="plain" id="help" data-icon="help" aria-label="使用帮助" title="使用帮助"></button>
+        <button class="capture" id="capture">
+          <span data-icon="camera"></span>拍照<span class="long">导出</span>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section id="stage" aria-label="相机预览">
+        <canvas id="render" tabindex="0" aria-label="三维相机，拖动旋转，滚轮缩放，双击复位"></canvas>
+        <div id="grid" hidden></div>
+        <div class="intro">
+          <h1>Nikon Z<span class="italic">f</span></h1>
+          <p id="installed"></p>
+          <button id="dialZoom" class="glass" hidden><span data-icon="sliders"></span>放大拨盘</button>
+        </div>
+        <div class="stageTools glass">
+          <button id="measure" data-icon="ruler" aria-label="显示尺寸" title="显示尺寸"></button>
+          <button id="gridButton" data-icon="grid" aria-label="构图网格" title="构图网格" hidden></button>
+          <button id="reset" data-icon="reset" aria-label="视角复位" title="视角复位"></button>
+          <button id="expand" data-icon="expand" aria-label="全屏预览" title="全屏预览"></button>
+        </div>
+        <div class="compareHeader" hidden>
+          <div id="labelA"></div>
+          <div id="labelB"></div>
+        </div>
+        <div id="divider" hidden><button aria-label="左右拖动比较镜头" data-icon="arrows"></button></div>
+        <svg id="dimensions" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="tools" class="glass" hidden>
+          <button data-tool="rotate" title="旋转" aria-label="旋转" data-icon="rotate"></button>
+          <button data-tool="move" title="平移" aria-label="平移" data-icon="move"></button>
+        </div>
+        <div class="views glass" aria-label="选择视角">
+          <div id="viewList"></div>
+          <button id="spin" data-icon="rotate" aria-label="自动旋转" title="自动旋转"></button>
+        </div>
+        <div class="bottom">
+          <div class="hint"><span data-icon="mouse"></span><span id="hint"></span></div>
+          <div id="zoom" class="glass">
+            <button data-step="-1" data-icon="minus" aria-label="缩小"></button
+            ><button id="zoomValue" title="还原缩放">100%</button
+            ><button data-step="1" data-icon="plus" aria-label="放大"></button>
+          </div>
+        </div>
+        <div id="dialMark" hidden></div>
+        <div id="toast" role="status" hidden></div>
+        <div id="loading"><span data-icon="aperture"></span>正在准备相机…</div>
+        <div id="flash"></div>
+      </section>
+      <aside id="panel" aria-label="器材与设置"></aside>
+    </main>
+    <dialog id="helpBox">
+      <div class="dialogTop">
+        <h2>使用帮助</h2>
+        <button data-close data-icon="close" aria-label="关闭"></button>
+      </div>
+      <dl>
+        <dt>观察机身</dt>
+        <dd>
+          拖动旋转，按住 Shift 拖动平移。滚轮或双指缩放，双击复位。键盘 1–5 切换视角，空格切换自动旋转。
+        </dd>
+        <dt>机身拨盘</dt>
+        <dd>
+          切到俯视，在 ISO、快门或曝光补偿拨盘上点击、拖动或滚动。拨盘用于外观演示，不会改变影棚曝光。
+        </dd>
+        <dt>转接镜头</dt>
+        <dd>
+          选中非原生镜头后，可在镜头列表下方查看适配的转接环。标尺从机身卡口量到镜头前端，组合重量包含转接环。卡口匹配仅供外观预览。
+        </dd>
+        <dt>叠合对比</dt>
+        <dd>
+          为 A、B
+          选择不同的镜头或转接环，拖动分界线查看同一比例下的差异。打开轮廓差异可以对照两侧独有的部分。
+        </dd>
+        <dt>影棚与拍照</dt>
+        <dd>选择布景，用「找高光」点选镜筒。拍照会按当前构图生成长边 2048 像素的 PNG，不带界面元素。</dd>
+      </dl>
+      <p class="notes">
+        Zf Studio · MIT 开源项目<br />独立制作的三维外观模拟，细节与伸缩量为近似值。所有渲染均在浏览器本地完成。Nikon
+        与 NIKKOR 为其权利人的商标。
+      </p>
+    </dialog>
+    <dialog id="photoBox">
+      <div class="dialogTop">
+        <h2>照片预览</h2>
+        <button data-close data-icon="close" aria-label="关闭"></button>
+      </div>
+      <img id="photo" alt="当前构图导出的照片" />
+      <div class="save">
+        <span id="photoSize"></span
+        ><a class="capture" id="save"><span data-icon="save"></span>保存照片</a>
+      </div>
+    </dialog>
+    <noscript>请启用 JavaScript 查看三维相机。</noscript>
+    <!-- licenses -->
+    <script>
+      /* bundle */
+    </script>
+  </body>
+</html>

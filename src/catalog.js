@@ -1,0 +1,72 @@
+import inventory from 'zf:gear';
+
+export const { lenses, kits: catalog } = inventory;
+export const lensName = (i) =>
+  catalog[i].lens.name + (catalog[i].adapter ? ' · ' + catalog[i].adapter.name : '');
+export function kitIndex(lensId, adapterId) {
+  return catalog.findIndex(
+    (kit) => kit.lens.id === lensId && (adapterId === undefined || kit.adapter?.id === adapterId)
+  );
+}
+export const lensIndex = (i) => lenses.findIndex((l) => l.id === catalog[i].lens.id);
+export const chosenKit = (lens) => state.preferred.get(lens.id) ?? kitIndex(lens.id);
+export const focalAt = (i) => state.focal.get(catalog[i].lens.id);
+export const dials = {
+  shutterDial: {
+    label: '快门',
+    name: '快门速度',
+    index: 6,
+    values: [8000, 4000, 2000, 1000, 500, 250, 125, 60, 30, 15, 8, 4, 2]
+      .map((n) => '1/' + n)
+      .concat(['1″', '2″', '4″', 'B', 'T', 'X', '1/3 STEP']),
+  },
+  isoDial: {
+    label: 'ISO',
+    name: 'ISO 感光度',
+    index: 0,
+    values: ['100', '200', '400', '800', '1600', '3200', '6400', '12800', '25600', '51200', '64000', 'C'],
+  },
+  evDial: {
+    label: '曝光补偿',
+    name: '曝光补偿',
+    index: 9,
+    values: Array.from(
+      { length: 19 },
+      (_, i) => (i > 9 ? '+' : '') + Number(((i - 9) / 3).toFixed(1))
+    ).concat(['C']),
+  },
+};
+export const views = [
+  ['斜视', -35, 13],
+  ['正面', 0, 0],
+  ['侧面', 90, 0],
+  ['俯视', 180, 89.97],
+  ['背面', 180, 0],
+];
+export const scenes = ['冷调柔光', '蓝调时刻', '午后白墙', '落日剧场'];
+export const state = {
+  mode: 'fit',
+  a: 0,
+  b: lenses.length > 1 ? kitIndex(lenses[1].id) : Math.min(1, catalog.length - 1),
+  split: 0.5,
+  outline: false,
+  focal: new Map(lenses.map((l) => [l.id, l.stops[0]])),
+  preferred: new Map(),
+  view: 0,
+  yaw: views[0][1],
+  pitch: views[0][2],
+  zoom: 1,
+  x: 0,
+  y: 0,
+  scene: 0,
+  azimuth: -45,
+  altitude: 42,
+  power: 100,
+  exposure: 0,
+  reflect: 100,
+  rotate: false,
+  measure: false,
+  grid: false,
+  tool: 'rotate',
+  lightsPick: false,
+};

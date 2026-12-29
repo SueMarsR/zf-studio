@@ -1,0 +1,10 @@
+{
+  "id": "demo-thick",
+  "name": "演示厚环 · 20 mm",
+  "lensMount": "Demo M",
+  "bodyMount": "Nikon Z",
+  "length": 20,
+  "diameter": 68,
+  "weight": 85,
+  "color": "#27292f"
+}
