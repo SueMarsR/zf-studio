@@ -1,0 +1,17 @@
+{
+  "id": "20",
+  "name": "NIKKOR Z 20mm f/1.8 S",
+  "mount": "Nikon Z",
+  "manual": false,
+  "type": "超广角定焦",
+  "stops": [20],
+  "f": "f/1.8 S",
+  "aperture": 1.8,
+  "weight": 505,
+  "diameter": 84.5,
+  "length": 108.5,
+  "filter": 77,
+  "focus": "0.20",
+  "model": "create20",
+  "source": "https://imaging.nikon.com/imaging/lineup/lens/z-mount/z_20mmf18s/"
+}

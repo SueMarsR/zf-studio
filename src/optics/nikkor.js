@@ -33,7 +33,7 @@ export function nikkor(spec, { travel = 0, fineGrooves = false, bottom = -spec.d
   const dark = satin(0x090a0c, 0.12, 0.65);
   const silver = satin(0xbdbebf, 0.89, 0.28);
   const white = satin(0xeceae4, 0.13, 0.34);
-  const print = engravings();
+  const print = typeof document === 'undefined' ? () => {} : engravings();
   function turn(batch, material, ...args) {
     const shell = revolve(...args);
     if (material === body) {

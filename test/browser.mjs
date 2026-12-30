@@ -226,3 +226,94 @@ test('M gallery – both cameras are visible, ring changes are previewed and app
   assert.equal(await ring(), 'shoten-black');
   assert.equal(await page.inputValue('[data-adapter=b]'), 'shoten-silver');
 });
+
+test('NIKKOR primes – marks persist across body changes and reload, and transfer via backup', async (t) => {
+  const page = await openPage(t, 1440, 900);
+  const quick = (kind) => '#markLens [data-mark=' + kind + ']';
+  const saved = (id, kind) => '#savedLenses [data-item="' + id + '"][data-mark=' + kind + ']';
+  const tab = (kind) => '.collectionTabs [data-filter=' + kind + ']';
+  const count = async (kind, n) => assert.equal(await page.textContent(tab(kind) + ' b'), String(n));
+  await click(page, '#favorites');
+  await count('owned', 0);
+  await count('wanted', 0);
+  await count('all', lenses.length);
+  await click(page, '#favoritesBox [data-close]');
+  await click(page, quick('owned'));
+  await click(page, '[data-lens-id="85"]');
+  await click(page, quick('wanted'));
+  assert.equal(await page.getAttribute('.lens.active', 'data-saved'), 'wanted');
+  assert.equal(await page.innerText('#favoritesCount'), '2');
+  await click(page, '#panel [data-camera=z5ii]');
+  assert.equal(await page.getAttribute(quick('wanted'), 'aria-pressed'), 'true');
+  assert.match(await page.innerText('#panel'), /1170 g/);
+  await page.goto(pageURL + '?body=z5ii&lens=85&lineup=1');
+  await page.locator('#lineupBox[open]').waitFor();
+  assert.equal(await page.locator('.combo').count(), 6);
+  assert.match(await page.innerText('#lineupList'), /1170 g/);
+  await click(page, '.combo[aria-label*="85mm"]');
+  assert.equal(await page.getAttribute(quick('wanted'), 'aria-pressed'), 'true');
+  await click(page, '#favorites');
+  await count('wanted', 1);
+  await count('owned', 1);
+  await click(page, tab('wanted'));
+  const download = page.waitForEvent('download');
+  await click(page, '#exportCollection');
+  const file = await download;
+  const chunks = [];
+  for await (const part of await file.createReadStream()) chunks.push(part);
+  const buffer = Buffer.concat(chunks);
+  assert.deepEqual(JSON.parse(buffer).wanted, ['85']);
+  await click(page, saved('85', 'owned'));
+  await count('wanted', 0);
+  await count('owned', 2);
+  await click(page, '.emptySaved button');
+  await click(page, saved('85', 'owned'));
+  await count('owned', 1);
+  await page.setInputFiles('#collectionFile', {
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer,
+  });
+  await page.getByText('已合并 2 支镜头').waitFor();
+  await count('wanted', 1);
+  await click(page, tab('wanted'));
+  await click(page, '[data-try="85"]');
+  assert.equal(await page.isVisible('#favoritesBox'), false);
+  assert.equal(await page.inputValue('#bodyPicker'), 'z5ii');
+  assert.equal(await page.getAttribute(quick('wanted'), 'aria-pressed'), 'true');
+  await click(page, quick('wanted'));
+  await page.reload();
+  await page.locator('#lineupBox[open]').waitFor();
+  await click(page, '#lineupBox [data-close]');
+  assert.equal(await page.getAttribute(quick('wanted'), 'aria-pressed'), 'false');
+});
+
+test('Mobile collection – M colors stay independent and adapter choice survives a trip to the list', async (t) => {
+  const page = await openPage(t, 375, 812, true);
+  await page.tap('[data-shelf=m]');
+  await page.tap('[data-lens-id="leica-35-silver"]');
+  await page.selectOption('[data-adapter=a]', 'shoten-black');
+  await page.tap('#markLens [data-mark=wanted]');
+  await page.tap('[data-lens-id="leica-35-black"]');
+  assert.equal(await page.getAttribute('#markLens [data-mark=wanted]', 'aria-pressed'), 'false');
+  await page.tap('#favorites');
+  assert.equal(await page.locator('.savedItem').count(), 1);
+  await page.tap('[data-try="leica-35-silver"]');
+  assert.equal(await page.inputValue('[data-adapter=a]'), 'shoten-black');
+  assert.equal(await page.getAttribute('.lens.active', 'data-saved'), 'wanted');
+  await page.tap('#markLens [data-mark=owned]');
+  assert.equal(await page.getAttribute('.lens.active', 'data-saved'), 'owned');
+  await page.tap('#favorites');
+  await page.tap('.collectionTabs [data-filter=all]');
+  for (const width of [320, 375, 390, 560, 768]) {
+    await page.setViewportSize({ width, height: 760 });
+    assert.ok(
+      await page
+        .locator('#favoritesBox')
+        .evaluate((box) =>
+          [box, box.querySelector('#savedLenses')].every((el) => el.scrollWidth <= el.clientWidth + 1)
+        ),
+      'overflow at ' + width
+    );
+  }
+});

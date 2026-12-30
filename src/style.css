@@ -1982,3 +1982,440 @@ dialog .notes {
     font-size: 8px;
   }
 }
+
+:root {
+  --owned: #77dcc1;
+  --wanted: #ff97a6;
+}
+#favorites {
+  color: #d5d6dd;
+  gap: 6px;
+  font-size: 14px;
+  min-height: 36px;
+  white-space: nowrap;
+}
+#favorites svg {
+  width: 18px;
+  height: 18px;
+}
+#favorites:hover,
+#favorites.hasMarks svg {
+  color: var(--accent);
+}
+#favorites.hasMarks svg {
+  fill: #ffdc3622;
+}
+#favoritesCount {
+  border-radius: 6px;
+  padding: 2px 5px;
+  min-width: 18px;
+  color: var(--accent);
+  font-size: 12px;
+  background: #ffdc361a;
+}
+.lensTools,
+.markActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lensTools {
+  margin-top: 13px;
+}
+.lensTools #dialZoom {
+  margin: 0;
+  height: 36px;
+}
+#markLens {
+  pointer-events: auto;
+  padding: 3px;
+  border-radius: 10px;
+  gap: 3px;
+}
+[data-mark='owned'],
+[data-saved='owned'] {
+  --mark: var(--owned);
+}
+[data-mark='wanted'],
+[data-saved='wanted'] {
+  --mark: var(--wanted);
+}
+.markActions button {
+  color: #d3d7e0;
+  font-size: 13px;
+  gap: 6px;
+  border-radius: 7px;
+  background: #ffffff06;
+  border: 1px solid transparent;
+  min-width: 78px;
+  height: 32px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+#markLens button {
+  width: auto;
+  min-width: 72px;
+  height: 30px;
+  font-size: 12px;
+}
+.markActions svg {
+  width: 16px;
+  height: 16px;
+}
+.markActions button:hover {
+  color: var(--mark);
+  background: #ffffff10;
+}
+.markActions button[aria-pressed='true'] {
+  color: var(--mark);
+  border-color: color-mix(in srgb, var(--mark) 30%, transparent);
+  background: color-mix(in srgb, var(--mark) 12%, transparent);
+}
+.markActions [aria-pressed='true'][data-mark='wanted'] svg,
+[data-saved='wanted'] .markBadge svg {
+  fill: currentColor;
+}
+.markBadge {
+  position: absolute;
+  top: 6px;
+  left: 7px;
+  color: var(--mark);
+  pointer-events: none;
+}
+.markBadge svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2;
+}
+.sourceLink {
+  color: #b4bfcd;
+  font-size: 12px;
+}
+.sourceLink:hover {
+  color: var(--accent);
+}
+
+#favoritesBox {
+  padding: 22px 24px 16px;
+  width: min(94vw, 630px);
+  background: #16181d;
+}
+#favoritesBox[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: min(88dvh, 770px);
+}
+#favoritesBox .dialogTop {
+  margin-bottom: 16px;
+}
+#favoritesBox .dialogTop h2 {
+  font-size: 20px;
+}
+.collectionTabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  background: #101114;
+  padding: 4px;
+  border-radius: 11px;
+}
+.collectionTabs button {
+  color: var(--muted);
+  height: 36px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.collectionTabs button:hover {
+  color: white;
+}
+.collectionTabs [aria-pressed='true'] {
+  background: #2c3037;
+  color: white;
+}
+.collectionTabs b {
+  color: inherit;
+  opacity: 0.76;
+  font-weight: 550;
+  font-size: 13px;
+}
+.collectionTabs [data-filter='owned'][aria-pressed='true'] b {
+  color: var(--owned);
+  opacity: 1;
+}
+.collectionTabs [data-filter='wanted'][aria-pressed='true'] b {
+  color: var(--wanted);
+  opacity: 1;
+}
+#savedLenses {
+  margin: 12px -8px 2px;
+  padding: 0 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #54565d transparent;
+  min-height: 0;
+}
+.savedItem,
+.trySaved,
+#favoritesBox footer,
+#favoritesBox footer div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.savedItem {
+  padding: 10px 0;
+  border-bottom: 1px solid #ffffff11;
+}
+.savedItem:last-child {
+  border-bottom: 0;
+}
+.trySaved {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  justify-content: flex-start;
+  border-radius: 7px;
+}
+.trySaved:hover {
+  color: var(--accent);
+}
+.trySaved img {
+  object-fit: contain;
+  width: 78px;
+  padding: 4px;
+  height: 58px;
+  background: #24272d;
+  border-radius: 8px;
+}
+.trySaved strong {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 550;
+}
+.trySaved small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+#favoritesBox footer {
+  color: #acb0bb;
+  font-size: 12px;
+  justify-content: space-between;
+  border-top: 1px solid var(--stroke);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+#favoritesBox footer button {
+  height: 32px;
+  white-space: nowrap;
+  gap: 5px;
+}
+#favoritesBox footer svg {
+  width: 15px;
+  height: 15px;
+}
+#favoritesBox footer button:disabled {
+  opacity: 0.43;
+  cursor: default;
+}
+.emptySaved {
+  padding: 40px 0;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  color: var(--muted);
+}
+.emptySaved strong {
+  font-weight: 500;
+}
+.emptySaved > svg {
+  width: 30px;
+  height: 30px;
+  color: #878d9c;
+}
+.emptySaved button {
+  color: var(--accent);
+  height: 32px;
+}
+@media (min-width: 901px) {
+  .lensList.nikonGrid .lens {
+    height: clamp(84px, 10.6vh, 115px);
+    gap: 2px;
+  }
+  .nikonGrid .lens .desc {
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .nikonGrid .lens img {
+    height: 55%;
+  }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  header {
+    padding: 0 18px;
+  }
+  nav {
+    gap: 16px;
+    left: 47%;
+  }
+  nav button {
+    font-size: 14px;
+  }
+  .actions {
+    gap: 10px;
+  }
+  .capture {
+    padding: 0 13px;
+  }
+  .groupTitle .shelves button {
+    font-size: 14px;
+  }
+  .shelves {
+    gap: 11px;
+  }
+  .groupTitle button#lineup {
+    font-size: 12px;
+  }
+}
+@media (max-width: 900px) {
+  .intro {
+    bottom: 0;
+  }
+  #markLens {
+    position: absolute;
+    left: 0;
+    bottom: 74px;
+    gap: 2px;
+    padding: 1px;
+  }
+  #markLens button {
+    height: 29px;
+    padding: 0 7px;
+    min-width: 62px;
+    gap: 4px;
+  }
+  #markLens svg {
+    width: 15px;
+    height: 15px;
+  }
+  .lensTools {
+    margin-top: 8px;
+  }
+  .lensTools #dialZoom {
+    height: 29px;
+  }
+  .lensList.nikonGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .lensList.nikonGrid .lens {
+    height: clamp(85px, 11.2svh, 108px);
+    gap: 3px;
+    padding-block: 6px;
+  }
+  .nikonGrid .lens .focal {
+    font-size: clamp(10.5px, 3.22vw, 14px);
+  }
+  .nikonGrid .lens .desc {
+    font-size: clamp(9px, 2.6vw, 12px);
+  }
+  .markBadge {
+    left: 4px;
+    top: 4px;
+  }
+  .markBadge svg {
+    width: 13px;
+    height: 13px;
+  }
+  #favorites {
+    font-size: 13px;
+    gap: 4px;
+  }
+  #favorites svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+@media (max-width: 600px) {
+  #favoritesBox {
+    padding: 14px 14px 8px;
+  }
+  #favoritesBox .dialogTop {
+    margin-bottom: 10px;
+  }
+  .collectionTabs button {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .collectionTabs b {
+    font-size: 12px;
+  }
+  .savedItem {
+    gap: 4px;
+    padding-block: 8px;
+  }
+  .trySaved {
+    gap: 8px;
+  }
+  .trySaved strong {
+    font-size: 12px;
+  }
+  .trySaved small {
+    font-size: 11px;
+    margin-top: 3px;
+  }
+  .trySaved img {
+    width: 50px;
+    height: 48px;
+    padding: 0;
+  }
+  .savedItem .markActions {
+    gap: 4px;
+  }
+  .savedItem .markActions button {
+    width: 46px;
+    min-width: auto;
+    font-size: 10px;
+    flex-direction: column;
+    height: 48px;
+    padding: 0;
+    gap: 3px;
+  }
+  #favoritesBox footer {
+    flex-direction: column;
+    gap: 3px;
+    align-items: flex-start;
+  }
+  #favoritesBox footer div {
+    gap: 18px;
+  }
+}
+@media (max-width: 375px) {
+  #favorites > span:nth-child(2) {
+    display: none;
+  }
+  .brand {
+    font-size: 17px;
+    gap: 5px;
+  }
+  .brand svg {
+    width: 23px;
+    height: 23px;
+  }
+  .groupTitle button#lineup {
+    font-size: 12px;
+    gap: 3px;
+  }
+  #favoritesBox {
+    padding-inline: 11px;
+  }
+  .savedItem .markActions button {
+    width: 40px;
+  }
+  .savedItem .trySaved img {
+    width: 42px;
+  }
+}

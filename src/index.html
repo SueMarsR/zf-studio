@@ -21,6 +21,9 @@
         <button data-mode="studio"><span data-icon="sun"></span>创意影棚</button>
       </nav>
       <div class="actions">
+        <button id="favorites" aria-haspopup="dialog" aria-controls="favoritesBox" title="我的收藏">
+          <span data-icon="bookmark"></span><span>收藏</span><b id="favoritesCount" hidden></b>
+        </button>
         <button class="plain" id="help" data-icon="help" aria-label="使用帮助" title="使用帮助"></button>
         <button class="capture" id="capture">
           <span data-icon="camera"></span>拍照<span class="long">导出</span>
@@ -38,7 +41,10 @@
             <select id="bodyPicker" aria-label="切换机身" title="切换机身"></select>
           </div>
           <p id="installed"></p>
-          <button id="dialZoom" class="glass" hidden><span data-icon="sliders"></span>放大拨盘</button>
+          <div class="lensTools">
+            <div id="markLens" class="markActions glass" role="group"></div>
+            <button id="dialZoom" class="glass" hidden><span data-icon="sliders"></span>放大拨盘</button>
+          </div>
         </div>
         <div class="stageTools glass">
           <button id="measure" data-icon="ruler" aria-label="显示尺寸" title="显示尺寸"></button>
@@ -77,12 +83,42 @@
       </section>
       <aside id="panel" aria-label="器材与设置"></aside>
     </main>
+    <dialog id="favoritesBox" aria-labelledby="favoritesTitle">
+      <div class="dialogTop">
+        <h2 id="favoritesTitle">我的收藏</h2>
+        <button data-close data-icon="close" aria-label="关闭"></button>
+      </div>
+      <div class="collectionTabs" role="group" aria-label="筛选镜头">
+        <button data-filter="owned">已拥有 <b>0</b></button>
+        <button data-filter="wanted">想要 <b>0</b></button>
+        <button data-filter="all">全部镜头 <b>0</b></button>
+      </div>
+      <div id="savedLenses"></div>
+      <footer>
+        <p id="collectionNotice" role="status"></p>
+        <div>
+          <button id="importCollection" title="将文件中的镜头合并到现有收藏，同一镜头采用导入的状态">
+            <span data-icon="load"></span>导入清单
+          </button>
+          <input type="file" id="collectionFile" hidden accept=".json,application/json" />
+          <button id="exportCollection"><span data-icon="save"></span>导出清单</button>
+        </div>
+      </footer>
+    </dialog>
     <dialog id="helpBox">
       <div class="dialogTop">
         <h2>使用帮助</h2>
         <button data-close data-icon="close" aria-label="关闭"></button>
       </div>
       <dl>
+        <dt>收藏镜头</dt>
+        <dd>
+          给当前镜头点「已拥有」或「想要」。点另一项移动分类，再点已选项取消收藏。打开顶部「收藏」可筛选、批量整理或点镜头试装。两台机身共用收藏，黑银镜身分别记录。
+        </dd>
+        <dt>换设备</dt>
+        <dd>
+          收藏只保存在当前浏览器。清除网站数据、使用隐私窗口或更换设备前，请先导出清单。导入会合并收藏，重复镜头按文件里的分类更新。
+        </dd>
         <dt>切换机身</dt>
         <dd>
           在试装面板或装机图顶部点 Nikon Z f 或 Nikon

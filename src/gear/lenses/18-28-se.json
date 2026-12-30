@@ -1,0 +1,17 @@
+{
+  "id": "28-se",
+  "name": "NIKKOR Z 28mm f/2.8 (SE)",
+  "mount": "Nikon Z",
+  "manual": false,
+  "type": "广角定焦",
+  "stops": [28],
+  "f": "f/2.8 (SE)",
+  "aperture": 2.8,
+  "weight": 160,
+  "diameter": 71.5,
+  "length": 43,
+  "filter": 52,
+  "focus": "0.19",
+  "model": "create28SE",
+  "source": "https://imaging.nikon.com/imaging/lineup/lens/z-mount/z_28mmf28_se/"
+}

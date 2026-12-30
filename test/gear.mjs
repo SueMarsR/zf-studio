@@ -103,6 +103,53 @@ test('The 50mm is a fixed-length native lens on both Nikon bodies', async () => 
   }
 });
 
+test('S and SE primes – native fit, body weights and fixed 3D dimensions', async () => {
+  const { kits } = createInventory(await readGear());
+  const mount = createMount();
+  // Lens ID, focal length, f-number, diameter, length, lens weight, Z f total, Z5II total.
+  const primes = [
+    ['85', 85, 1.8, 75, 99, 470, 1180, 1170],
+    ['20', 20, 1.8, 84.5, 108.5, 505, 1215, 1205],
+    ['28-se', 28, 2.8, 71.5, 43, 160, 870, 860],
+    ['40-se', 40, 2, 71.5, 45.5, 170, 880, 870],
+  ];
+  for (const [id, focal, aperture, diameter, length, weight, zf, z5ii] of primes) {
+    const options = kits.filter((kit) => kit.lens.id === id);
+    assert.equal(options.length, 1, id);
+    const [kit] = options;
+    const { lens } = kit;
+    assert.equal(lens.mount, 'Nikon Z', id);
+    assert.equal(lens.manual, false, id);
+    assert.equal(kit.adapter, null, id);
+    assert.equal(kit.offset, 0, id);
+    assert.deepEqual(lens.stops, [focal], id);
+    assert.equal(lens.extension, 0, id);
+    assert.equal(apertureAt(lens, focal), aperture, id);
+    assert.equal(lens.diameter, diameter, id);
+    assert.equal(lens.weight, weight, id);
+    for (const [body, total] of [
+      [bodies.zf, zf],
+      [bodies.z5ii, z5ii],
+    ]) {
+      const assembled = makeKit(lens, null, body);
+      assert.equal(assembled.weight, total, id);
+      assert.equal(assembled.length, length, id);
+      assert.equal(assembled.bottom, Math.min(body.bottom, -diameter / 2), id);
+    }
+
+    assert.equal(mount.show(kit, focal), length, id);
+    assert.equal(mount.visibleParts().length, 1, id);
+    const [model] = mount.visibleParts();
+    assert.equal(model.position.z, 0, id);
+    const bounds = new Box3().setFromObject(model);
+    // Measure across the barrel, away from the raised top alignment dot.
+    assert.ok(Math.abs(bounds.max.x - bounds.min.x - diameter) < 0.05, id);
+    assert.equal(bounds.max.z, length, id);
+    assert.equal(mount.show(kit, focal + 10), length, id);
+    assert.equal(model.userData.focal, focal, id);
+  }
+});
+
 test('Manual primes – installed span, weight and separate VM adapter', async () => {
   const { kits } = createInventory(await readGear());
   const expected = {

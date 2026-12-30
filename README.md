@@ -2,7 +2,7 @@
 
 [打开 Zf Studio](https://suemarsr.github.io/zf-studio/) · [下载单文件网页版](https://raw.githubusercontent.com/SueMarsR/zf-studio/gh-pages/index.html)
 
-给黑色 Nikon Z f 和 Z5II 试装四支 NIKKOR Z 镜头、六支手动精选镜头，以及三款各有黑银两色的 M 口镜头。在浏览器里转动机身、比较镜头大小、给器材布光，再拍一张产品照。
+给黑色 Nikon Z f 和 Z5II 试装八支 NIKKOR Z 镜头、六支手动精选镜头，以及三款各有黑银两色的 M 口镜头。在浏览器里转动机身、比较镜头大小、给器材布光，再拍一张产品照。
 
 [直接试装 Z5II + 50mm f/1.8 S](https://suemarsr.github.io/zf-studio/?body=z5ii&lens=50) · [同一支镜头装在 Z f 上](https://suemarsr.github.io/zf-studio/?body=zf&lens=50)
 
@@ -11,6 +11,22 @@
 ## 打开网页
 
 使用支持 WebGL 2 的浏览器打开[在线版](https://suemarsr.github.io/zf-studio/)。离线使用时，可将页面保存为单个 HTML 文件，或从源码构建后打开 `dist/index.html`。这个文件包含程序、三维模型和渲染所需的代码，可以单独复制或放到静态网站。没有账号、后台服务、统计脚本和远程素材请求。
+
+## 镜头收藏
+
+在试装画面点「已拥有」或「想要」。另选一项可以移动分类，点已选项可以取消收藏。镜头卡片左上角的绿色器材包和粉色心形分别对应两个分类。点顶部「收藏」可按状态筛选，或在「全部镜头」中直接更改记录。点镜头图片或名称返回试装。
+
+- Z f 和 Z5II 共用收藏，换转接环时保留标记。黑、银镜身版本分别记录。
+- 每个浏览器独立保存清单。收藏不会写入公开站点、分享网址或照片。在线版和本地 HTML 的浏览器存储相互独立。
+- 换设备或清除网站数据前，可在「收藏」中导出 JSON，在另一台设备上导入。导入时合并已有记录，重复镜头采用文件中的分类，跳过当前镜头库没有的 ID。浏览器禁用存储时，可在关闭页面前导出临时清单。
+
+## 尼克尔 Z 定焦
+
+[Z f 试装 85mm f/1.8 S](https://suemarsr.github.io/zf-studio/?body=zf&lens=85) · [在 Z5II 上试装](https://suemarsr.github.io/zf-studio/?body=z5ii&lens=85)
+
+选择「尼克尔 Z」→「定焦装机图」，在同一比例下对照六支定焦。可在 [Z f](https://suemarsr.github.io/zf-studio/?body=zf&lens=85&lineup=1) 和 [Z5II](https://suemarsr.github.io/zf-studio/?body=z5ii&lens=85&lineup=1) 之间切换，点击任意图片试装。
+
+![黑色 Z f 搭配 20、28 SE、35、40 SE、50 和 85 mm 定焦镜头](docs/nikkor-primes-zf.png)
 
 ## M 口镜头与转接环
 
@@ -58,7 +74,7 @@
 
 ## 扩展器材
 
-运行 `npm run demo` 后，打开本机的 `dist/adapter-demo.html`。示例额外提供一支虚拟镜头和两只虚拟转接环，用来体验换环、按同一机身卡口叠合和重量联动。正式版有九支 Z 卡口镜头、一支经 VM-Z 转接的广角镜头，以及六个可换黑银转接环的 M 口镜头版本。
+运行 `npm run demo` 后，打开本机的 `dist/adapter-demo.html`。示例额外提供一支虚拟镜头和两只虚拟转接环，用来体验换环、按同一机身卡口叠合和重量联动。正式版有十三支 Z 卡口镜头、一支经 VM-Z 转接的广角镜头，以及六个可换黑银转接环的 M 口镜头版本。
 
 新增器材只需在 [镜头目录](src/gear/lenses) 或 [转接环目录](src/gear/adapters) 放入对应的 JSON 文件并构建。两类器材各自拥有数据和三维模型。同一支镜头可以搭配不同的环，同一个环也可以给多支镜头使用。参见 [添加镜头与转接环](docs/gear.md)。
 
@@ -87,6 +103,10 @@
 | [NIKKOR Z 35mm f/1.2 S](https://imaging.nikon.com/imaging/lineup/lens/z-mount/z_35mmf12s/) | 90 × 150 mm | 1060 g | 1770 g | 1760 g |
 | [NIKKOR Z 180–600mm f/5.6–6.3 VR](https://imaging.nikon.com/imaging/lineup/lens/z-mount/z_180-600mmf56-63_vr/) | 110 × 315.5 mm | 2140 g，含脚架环 | 2850 g | 2840 g |
 | [NIKKOR Z 50mm f/1.8 S](https://imaging.nikon.com/imaging/lineup/lens/z-mount/z_50mmf18s/) | 76 × 86.5 mm | 415 g | 1125 g | 1115 g |
+| [NIKKOR Z 85mm f/1.8 S](https://imaging.nikon.com/imaging/lineup/lens/z-mount/z_85mmf18s/) | 75 × 99 mm | 470 g | 1180 g | 1170 g |
+| [NIKKOR Z 20mm f/1.8 S](https://imaging.nikon.com/imaging/lineup/lens/z-mount/z_20mmf18s/) | 84.5 × 108.5 mm | 505 g | 1215 g | 1205 g |
+| [NIKKOR Z 28mm f/2.8 (SE)](https://imaging.nikon.com/imaging/lineup/lens/z-mount/z_28mmf28_se/) | 71.5 × 43 mm | 160 g | 870 g | 860 g |
+| [NIKKOR Z 40mm f/2 (SE)](https://imaging.nikon.com/imaging/lineup/lens/z-mount/z_40mmf2_se/) | 71.5 × 45.5 mm | 170 g | 880 g | 870 g |
 
 - 模型用几何体、材质与程序化贴图生成。机身轮廓、细小开关、刻字、镀膜、接触阴影和地面反射均为视觉近似。请勿用预览测算机械装配公差。
 - 单机模式会自动调整取景以容纳整套器材。比较物理大小请用叠合模式。对比会保留试装时设定的焦距，规格表列出镜头收起时的长度。
@@ -127,6 +147,7 @@ npm run dev
 - [scripts/build-page.mjs](scripts/build-page.mjs) 读取并校验器材清单，再打包为单文件网页。
 - [Z f](src/body.js) 与 [Z5II](src/bodies/z5ii.js) 使用独立模型。[镜头](src/lenses.js) 和 [转接环](src/adapters.js) 在各自的入口注册。单位是毫米，卡口中心为原点，镜头朝 +Z，向上为 +Y。
 - [src/stage.js](src/stage.js) 管理 Three.js 场景、视角、灯光、卡口对齐与导出。[src/finish.js](src/finish.js) 合成布景、倒影和比较画面。
+- [src/collection.js](src/collection.js) 负责本地收藏和备份， [src/favorites.js](src/favorites.js) 管理清单界面和跨标签页更新。
 - [src/app.js](src/app.js) 处理指针、触控和键盘输入，[src/controls.js](src/controls.js) 管理不同模式的设置面板。
 - [test](test) 覆盖器材校验、独立装配和离线交互。
 

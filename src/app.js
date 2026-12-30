@@ -5,6 +5,7 @@ import {
   kitAt,
   shelfFor,
   shelves,
+  nikonPrimes,
   lineupOnOpen,
   lenses,
   kitIndex,
@@ -22,6 +23,7 @@ import {
   studioPanel,
 } from './controls.js';
 import { icon } from './icons.js';
+import { setupFavorites } from './favorites.js';
 import { bodies } from './gear/bodies.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -44,6 +46,7 @@ const beginning = Object.fromEntries(Object.entries(dials).map(([k, d]) => [k, d
 all('[data-icon]').forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
 $('#viewList').innerHTML = views.map(([name], i) => `<button data-view="${i}">${name}</button>`).join('');
 let studio,
+  refreshFavorites,
   timer,
   request = 0,
   animation = null,
@@ -123,6 +126,8 @@ function renderPanel() {
       : s.mode === 'compare'
         ? comparePanel(studio.mini)
         : studioPanel(studio.previews());
+  $('#markLens').hidden = s.mode !== 'fit';
+  refreshFavorites();
   const strip = panel.querySelector('.lensList.extended');
   if (strip) {
     const active = strip.querySelector('.lens.active');
@@ -368,13 +373,17 @@ function showLineup(view = 0) {
   stop();
   const box = $('#lineupBox');
   const key = shelfFor(kitAt().lens);
-  const picks = shelves[key];
+  const picks = key === 'own' ? nikonPrimes : shelves[key];
   const isM = key === 'm';
   const ringPicker = $('#lineupRing');
   if (!box.open) {
     $('#lineupBodies').innerHTML = bodySwitch();
     ringPicker.value = '';
-    $('#lineupTitle').textContent = isM ? 'M 口装机图' : '手动镜头装机图';
+    $('#lineupTitle').textContent = isM
+      ? 'M 口装机图'
+      : key === 'own'
+        ? '尼克尔 Z 定焦装机图'
+        : '手动镜头装机图';
     $('#lineupList').classList.toggle('mPicks', isM);
     $('#lineupList').style.setProperty('--pairs', Math.ceil(picks.length / 2));
     $('#ringChoice').hidden = !isM;
@@ -734,6 +743,19 @@ function init() {
     studio = makeStudio(canvas);
     $('#bodyPicker').innerHTML = bodyOptions('a');
     refresh();
+    refreshFavorites = setupFavorites({
+      lenses: Object.values(shelves).flat(),
+      images: new Map(lenses.map((lens, index) => [lens.id, studio.mini[index]])),
+      current: () => kitAt().lens,
+      notify: say,
+      tryLens(lens) {
+        setMode('fit');
+        install(chosenKit(lens));
+        panel.scrollTop = 0;
+        if (matchMedia('(max-width:900px)').matches) window.scrollTo(0, 0);
+        go(0, true, true);
+      },
+    });
     renderPanel();
     buttons();
     gestures();

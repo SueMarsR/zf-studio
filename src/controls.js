@@ -3,6 +3,8 @@ import {
   kitAt,
   shelfFor,
   shelves,
+  isNikkor,
+  nikonPrimes,
   lenses,
   lensName,
   lensIndex,
@@ -119,25 +121,25 @@ export function fitPanel(images) {
   const key = shelfFor(current),
     shelf = shelves[key],
     manual = key !== 'own';
-  const names = { own: '我的镜头', manual: '手动精选', m: 'M 口' };
+  const names = {
+    own: shelves.own?.every(isNikkor) ? '尼克尔 Z' : '镜头库',
+    manual: '手动精选',
+    m: 'M 口',
+  };
   const tabs = Object.keys(shelves);
   const heading =
     tabs.length > 1
       ? `<div class="shelves">${tabs.map((id) => `<button data-shelf="${id}" aria-pressed="${key === id}">${names[id]}</button>`).join('')}</div>`
       : `<h2>${names[key]}</h2>`;
-  const action = manual
-    ? `<button id="lineup" class="text">${icon('grid')}装机图</button>`
-    : `<span class="counter"><b>${count(shelf.findIndex((l) => l.id === current.id) + 1)}</b> / ${count(shelf.length)}</span>`;
-  const layout =
-    key === 'm'
-      ? ' picks mPicks'
-      : manual
-        ? ' picks'
-        : shelf.length > 4
-          ? ' extended'
-          : shelf.length === 4
-            ? ' four'
-            : '';
+  const action =
+    manual || nikonPrimes.length
+      ? `<button id="lineup" class="text">${icon('grid')}${manual ? '装机图' : '定焦装机图'}</button>`
+      : `<span class="counter"><b>${count(shelf.findIndex((l) => l.id === current.id) + 1)}</b> / ${count(shelf.length)}</span>`;
+  let layout = '';
+  if (key === 'm') layout = ' picks mPicks';
+  else if (manual) layout = ' picks';
+  else if (shelf.length > 4) layout = shelf.every(isNikkor) ? ' picks nikonGrid' : ' extended';
+  else if (shelf.length === 4) layout = ' four';
   const cards = shelf
     .map((l) => {
       const i = lenses.indexOf(l);
@@ -170,7 +172,7 @@ export function fitPanel(images) {
     ${manual && current.stops.length === 1 ? '' : focal(s.a)}
   </section>
   <section class="group">
-    ${title('器材参数')}
+    ${title('器材参数', !manual && current.source ? `<a class="sourceLink" href="${html(current.source)}" target="_blank" rel="noopener noreferrer">原厂资料 ↗</a>` : '')}
     ${row('镜头类型', (current.manual ? '手动 · ' : '') + html(current.type))}
     ${current.manual ? row('卡口', html(current.mount) + (kit.adapter ? ' · 转接' : ' · 直装')) : ''}
     ${current.contacts !== undefined ? row('电子触点', current.contacts ? '有' : '无') : ''}
@@ -270,7 +272,11 @@ export function lineupCards(items) {
       const isM = shelfFor(lens) === 'm';
       const ring =
         isM && adapter?.finish ? finishName[adapter.finish] + '环' : adapter ? '含转接环' : 'Z 直装';
-      const label = lens.name.startsWith(lens.brand + ' ' + lens.series) ? lens.series : lens.brand;
+      const label = isNikkor(lens)
+        ? 'NIKKOR Z'
+        : lens.name.startsWith(lens.brand + ' ' + lens.series)
+          ? lens.series
+          : lens.brand;
       return `<button data-preview="${index}" class="combo" aria-label="试装 ${html(lens.name)}${isM ? ' · ' + ring : ''}">
       <img src="${image}" alt="">
       <span class="comboTitle">${html(label)}${isM ? ' · ' + finishName[lens.finish] : ''} <b>${lens.range}mm ${html(lens.f)}</b></span>

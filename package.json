@@ -1,6 +1,6 @@
 {
   "name": "zf-studio",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "An interactive, local-first Nikon Z f and Z5II lens and lighting studio",
   "license": "MIT",

@@ -20,6 +20,16 @@ export const shelves = Object.fromEntries(
     .filter(([, items]) => items.length)
 );
 const firstPick = shelves.manual?.[0] ?? shelves.m?.[0];
+// Keep zooms out of the prime contact sheet so a 315 mm telephoto
+// doesn't make a compact prime too small to inspect.
+export const isNikkor = (lens) => lens.name.startsWith('NIKKOR Z ');
+export const nikonPrimes = (shelves.own ?? [])
+  .filter((l) => isNikkor(l) && l.stops.length === 1)
+  .sort((a, b) => a.stops[0] - b.stops[0]);
+if (shelves.own?.every(isNikkor))
+  shelves.own.sort(
+    (a, b) => Number(b.stops.length > 1) - Number(a.stops.length > 1) || a.stops[0] - b.stops[0]
+  );
 export const lensName = (i) =>
   catalog[i].lens.name + (catalog[i].adapter ? ' · ' + catalog[i].adapter.name : '');
 export function kitIndex(lensId, adapterId) {
@@ -80,7 +90,10 @@ const initialKit = Math.max(
     query.get('adapter') ?? undefined
   )
 );
-export const lineupOnOpen = requestedLineup && !!catalog[initialKit].lens.recommendation;
+export const lineupOnOpen =
+  requestedLineup &&
+  (!!catalog[initialKit].lens.recommendation ||
+    nikonPrimes.some((l) => l.id === catalog[initialKit].lens.id));
 const secondKit = lenses.length > 1 ? kitIndex(lenses[1].id) : 1;
 const compareBodies = initialBody !== 'zf' || catalog.length === 1;
 export const state = {
