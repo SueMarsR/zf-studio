@@ -2,6 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { collectionKey, createCollection } from '../src/collection.js';
 const lenses = ['85', 'leica-35-silver', 'leica-35-black'].map((id) => ({ id }));
+test('Starter lists are opt-in, valid and never replace an existing or intentionally cleared list', () => {
+  const store = memory();
+  const first = createCollection(lenses, store);
+  assert.equal(first.startOwned(['85', 'bad']), false);
+  assert.equal(first.startOwned(['85', '85']), false);
+  assert.equal(first.startOwned(['85']), true);
+  assert.equal(first.status('85'), 'owned');
+  first.toggle('85', 'wanted');
+  assert.equal(createCollection(lenses, store).startOwned(['85']), false);
+  first.toggle('85', 'wanted');
+  const cleared = createCollection(lenses, store);
+  assert.equal(cleared.count(), 0);
+  assert.equal(cleared.startOwned(['85']), false);
+});
 function memory(initial = null) {
   let data = initial;
   return {

@@ -317,3 +317,22 @@ test('Mobile collection – M colors stay independent and adapter choice survive
     );
   }
 });
+
+test('Starter link on first visit – strip the fragment, persist marks, keep later edits', async (t) => {
+  const page = await openPage(t, 1280, 800);
+  const url = pageURL + '?body=zf&lens=85';
+  await page.goto(url + '#owned=20,40-se');
+  await page.locator('#loading').waitFor({ state: 'hidden' });
+  assert.equal(page.url(), url);
+  assert.equal(await page.textContent('#favoritesCount'), '2');
+  assert.equal(await page.getAttribute('[data-lens-id="20"]', 'data-saved'), 'owned');
+  assert.equal(await page.getAttribute('[data-lens-id="40-se"]', 'data-saved'), 'owned');
+  assert.equal(await page.getAttribute('[data-lens-id="85"]', 'data-saved'), null);
+  await click(page, '[data-lens-id="20"]');
+  await click(page, '#markLens [data-mark=wanted]');
+  await page.reload();
+  await page.locator('#loading').waitFor({ state: 'hidden' });
+  await page.goto(url + '#owned=20,40-se');
+  await page.waitForURL(url);
+  assert.equal(await page.getAttribute('[data-lens-id="20"]', 'data-saved'), 'wanted');
+});

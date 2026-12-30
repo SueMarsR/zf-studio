@@ -63,12 +63,36 @@ export function createCollection(lenses, storage) {
     save();
     return { count: items.length, skipped: incoming.size - items.length };
   }
+  // Seed only a browser that has never saved a collection. Even an empty
+  // saved list is intentional and must survive a later visit to a starter link.
+  function startOwned(ids) {
+    if (
+      !ids.length ||
+      ids.length > known.size ||
+      new Set(ids).size !== ids.length ||
+      !ids.every((id) => known.has(id))
+    )
+      return false;
+    read();
+    if (marks.size) return false;
+    if (!temporary) {
+      try {
+        if (storage.getItem(collectionKey) !== null) return false;
+      } catch {
+        temporary = true;
+      }
+    }
+    for (const id of ids) marks.set(id, 'owned');
+    save();
+    return true;
+  }
   read();
   return {
     toggle,
     read,
     exportJSON,
     importJSON,
+    startOwned,
     get temporary() {
       return temporary;
     },

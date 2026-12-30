@@ -170,5 +170,22 @@ export function setupFavorites({ lenses, images, current, tryLens, notify }) {
       refresh();
     }
   });
+  // A starter link carries only catalogue IDs in a URL fragment, never in
+  // the HTTP request. Remove the fragment before a user copies this address.
+  function startFromLink() {
+    if (!location.hash.startsWith('#owned=')) return;
+    const ids = new URLSearchParams(location.hash.slice(1)).get('owned').split(',');
+    try {
+      history.replaceState(history.state, '', location.href.split('#')[0]);
+    } catch {
+      /* Local file browsers may not allow history changes. */
+    }
+    if (collection.startOwned(ids)) {
+      refresh();
+      notify('已载入 ' + ids.length + ' 支已有镜头' + (collection.temporary ? '，仅本次有效' : ''));
+    } else notify('收藏保持不变');
+  }
+  window.addEventListener('hashchange', startFromLink);
+  startFromLink();
   return refresh;
 }
